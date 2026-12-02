@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>eFEVER  - 宮本列伝</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=M+PLUS+1p:wght@700;900&display=swap');
+
+  :root {
+    --gold-light: #fff3b0;
+    --gold-main: #d4af37;
+    --gold-dark: #8a6d1c;
+    --black-body: #121318;
+    --neon-cyan: #00f3ff;
+    --neon-magenta: #ff007f;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 6px;
+    background: radial-gradient(circle at center, #1f222e 0%, #090a0d 100%);
+    color: #fff;
+    font-family: 'M PLUS 1p', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+
+  /* 画面揺れアニメーション */
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    20% { transform: translate(-6px, 4px) rotate(-0.8deg); }
+    40% { transform: translate(6px, -4px) rotate(0.8deg); }
+    60% { transform: translate(-4px, -3px) rotate(-0.5deg); }
+    80% { transform: translate(4px, 3px) rotate(0.5deg); }
+  }
+  .shaking {
+    animation: shake 0.35s infinite;
+  }
+
+  /* 筐体全体（スマホ縦画面最適化） */
+  .cabinet {
+    position: relative;
+    width: 100%;
+    max-width: 412px;
+    min-height: calc(100dvh - 12px);
+    height: auto;
+    background: linear-gradient(145deg, #23252e, #0f1014);
+    border-radius: 30px 30px 24px 24px;
+    padding: 10px;
+    box-shadow:
+      0 0 0 3px var(--gold-dark),
+      0 0 0 6px #1a1a1a,
+      0 16px 40px rgba(0, 0, 0, 0.9),
+      0 0 30px rgba(212, 175, 55, 0.25);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* ネオステラ風ゴールド＆レインボー外枠 */
+  .outer-frame {
+    position: relative;
+    flex: 1;
+    background: linear-gradient(180deg, var(--gold-main), var(--gold-dark) 30%, #1c1d24 50%, var(--gold-dark) 75%, var(--gold-main));
+    border-radius: 28px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+  }
+
+  /* レインボーLEDチューブ（左右・上部） */
+  .led-tube {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    bottom: 65px;
+    border-radius: 24px;
+    border: 6px solid transparent;
+    background: linear-gradient(90deg, #ff0055, #ffcc00, #00ff88, #00ccff, #aa00ff, #ff0055) border-box;
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.45;
+    transition: opacity 0.3s, filter 0.3s;
+    animation: rainbowFlow 4s linear infinite;
+    z-index: 10;
+  }
+
+  .cabinet.fever .led-tube,
+  .cabinet.reach .led-tube {
+    opacity: 1;
+    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.9));
+    animation: rainbowFlow 0.7s linear infinite;
+  }
+
+  @keyframes rainbowFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  /* 上部ロゴプレート（隠しコマンド用タップ領域） */
+  .top-header {
+    text-align: center;
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold-light);
+    text-shadow: 0 1px 3px #000;
+    padding: 4px 0 6px;
+    z-index: 15;
+    cursor: pointer;
+  }
+
+  /* メイン液晶＋盤面エリア */
+  .board-area {
+    position: relative;
+    flex: 1;
+    background: radial-gradient(circle at 50% 45%, #162238 0%, #070a12 85%);
+    border-radius: 20px;
+    border: 3px solid var(--gold-main);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.95);
+  }
+
+  /* 盤面釘＆光の装飾 */
+  .board-bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(212, 175, 55, 0.28) 1.5px, transparent 1.5px);
+    background-size: 18px 18px;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* 玉発射軌道と玉 */
+  #ballCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  /* 上部変形「海苔」役物 */
+  .mecha-unit {
+    position: relative;
+    width: 100%;
+    height: 104px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 4px;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  .mecha-svg {
+    width: 224px;
+    height: 98px;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.85));
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .nori-left, .nori-right {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s;
+    transform-origin: 130px 60px;
+  }
+
+  .nori-core {
+    opacity: 0;
+    transform: scale(0.5);
+    transform-origin: 130px 60px;
+    transition: opacity 0.35s ease-out, transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  /* FEVER（大当たり）時に海苔がパリッと割れて黄金の輝きが出現 */
+  .cabinet.fever .nori-left {
+    transform: rotate(-16deg) translate(-22px, -4px);
+  }
+  .cabinet.fever .nori-right {
+    transform: rotate(16deg) translate(22px, -4px);
+  }
+  .cabinet.fever .nori-core {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 12px #ffe600);
+  }
+  .cabinet.fever .mecha-svg {
+    transform: scale(1.05) translateY(4px);
+    filter: drop-shadow(0 0 18px rgba(255, 230, 0, 0.85));
+  }
+
+  /* 暗転（ブラックアウト）演出 */
+  .blackout-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 3, 6, 0.97);
+    opacity: 0;
+    pointer-events: none !important;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    transition: opacity 0.3s ease;
+  }
+  .blackout-overlay.active {
+    opacity: 1;
+    pointer-events: none;
+  }
+  .blackout-text {
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff3b0;
+    letter-spacing: 1.5px;
+    text-align: center;
+    text-shadow: 0 0 16px rgba(255, 215, 0, 0.7);
+    animation: pulseText 0.6s infinite alternate;
+  }
+  .blackout-push-hint {
+    margin-top: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff0055, #ff9900, #ffe600);
+    color: #111;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    box-shadow: 0 0 18px rgba(255, 230, 0, 0.9);
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .blackout-push-hint.active {
+    opacity: 1;
+    transform: scale(1);
+    animation: pulseText 0.35s infinite alternate;
+  }
+
+  /* 顔写真カットイン演出 */
+  .cutin-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255, 215, 0, 0.25), rgba(0, 0, 0, 0.9));
+    opacity: 0;
+    pointer-events: none !important;
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 14px;
+    transition: opacity 0.25s ease;
+  }
+  .cutin-overlay.active {
+    opacity: 1;
+    pointer-events: none;
+  }
+  .cutin-banner {
+    background: linear-gradient(90deg, #ff0055, #ff9900, #ffe600);
+    color: #111;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 3px 12px;
+    border-radius: 999px;
+    letter-spacing: 1.2px;
+    box-shadow: 0 0 14px rgba(255, 230, 0, 0.9);
+    margin-bottom: 10px;
+  }
+  .cutin-photo-ring {
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(45deg, #ff0055, #ffe600, #00f3ff, #ff0055);
+    background-size: 300% 300%;
+    animation: rainbowFlow 1.2s linear infinite;
+    box-shadow: 0 0 26px rgba(255, 230, 0, 0.95);
+  }
+  .cutin-photo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    background: #1b1d26;
+    display: block;
+  }
+  .cutin-name {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 6px #000, 0 0 14px #ffae00;
+  }
+  .cutin-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff3b0;
+    text-shadow: 0 2px 6px #000;
+  }
+
+  /* 液晶ディスプレイ領域 */
+  .lcd-screen {
+    position: relative;
+    margin: -10px 14px 8px;
+    flex: 1;
+    background: linear-gradient(180deg, rgba(10, 18, 36, 0.92), rgba(5, 8, 18, 0.96));
+    border: 2px solid rgba(0, 243, 255, 0.4);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    z-index: 5;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+  }
+
+  .cabinet.fever .lcd-screen {
+    border-color: #ffe600;
+    box-shadow: 0 0 25px rgba(255, 230, 0, 0.6);
+    background: radial-gradient(circle at center, #3b1c0a 0%, #12061f 100%);
+  }
+
+  /* 主役ターゲット＆確率表示バナー */
+  .target-banner {
+    width: 100%;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.25), transparent);
+    border-top: 1px solid rgba(212, 175, 55, 0.5);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.5);
+    text-align: center;
+    padding: 3px 0;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+  }
+
+  .spin-counter {
+    font-size: 11px;
+    color: var(--neon-cyan);
+    font-weight: 900;
+    margin-top: 2px;
+  }
+
+  /* 3桁デジタルリール */
+  .reels-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: auto 0;
+    width: 100%;
+  }
+
+  .reel-box {
+    width: 31%;
+    height: 92px;
+    background: linear-gradient(180deg, #090c14 0%, #18233c 50%, #090c14 100%);
+    border: 2px solid var(--gold-main);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 12px #000;
+  }
+
+  .reel-num {
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 46px;
+    line-height: 1;
+    background: linear-gradient(180deg, #ffffff 10%, #ffd700 55%, #ff6a00 95%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.9));
+  }
+
+  .reel-num.seven {
+    background: linear-gradient(180deg, #fff 0%, #ff2a85 45%, #ff0000 90%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .reel-sub {
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--neon-cyan);
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  /* 演出テロップ */
+  .status-telop {
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+    min-height: 22px;
+    color: #fff;
+    text-shadow: 0 0 8px var(--neon-cyan);
+  }
+
+  .reach-alert {
+    color: #ff2a85;
+    font-size: 17px;
+    text-shadow: 0 0 10px #ff0055, 0 0 20px #fff;
+    animation: pulseText 0.4s infinite alternate;
+  }
+
+  @keyframes pulseText {
+    from { transform: scale(0.95); }
+    to { transform: scale(1.08); }
+  }
+
+  /* 3000 FEVER 祝福オーバーレイ */
+  .fever-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.25), rgba(0, 0, 0, 0.86));
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 8px;
+    z-index: 9;
+    animation: fadeIn 0.25s ease-out;
+  }
+
+  .cabinet.fever .fever-overlay {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .fever-badge {
+    background: linear-gradient(90deg, #ff0055, #ff9900);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 20px;
+    letter-spacing: 1.5px;
+    box-shadow: 0 0 10px #ff0055;
+    margin-bottom: 4px;
+  }
+
+  /* 大当たり時の友達顔写真カットイン */
+  .friend-photo-wrap {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin: 2px auto;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(45deg, #ff0055, #ffe600, #00f3ff, #ff0055);
+    background-size: 300% 300%;
+    animation: rainbowFlow 1.6s linear infinite, photoPop 1.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 22px rgba(255, 230, 0, 0.95);
+  }
+
+  .friend-photo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    background: #222;
+    display: block;
+  }
+
+  @keyframes photoPop {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    80% { transform: scale(1.12) rotate(8deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .rainbow-3000 {
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 32px;
+    line-height: 0.95;
+    margin-top: 2px;
+    background: linear-gradient(90deg, #ff2400, #e8b71d, #1de840, #1ddde8, #dd00f3, #ff2400);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 0 #111) drop-shadow(0 0 14px rgba(255, 255, 255, 0.85));
+    animation: rainbowText 1.2s linear infinite, pop3000 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes rainbowText {
+    to { background-position: 200% center; }
+  }
+
+  @keyframes pop3000 {
+    0% { transform: scale(0.2); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  .bday-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 4px #000, 0 0 12px #ffae00;
+    margin-top: 2px;
+  }
+
+  .bday-msg {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff3b0;
+    background: rgba(0, 0, 0, 0.72);
+    border: 1px solid var(--gold-main);
+    border-radius: 8px;
+    padding: 5px 8px;
+    margin-top: 4px;
+    max-width: 96%;
+    line-height: 1.35;
+  }
+
+  /* 保留玉ランプ */
+  .reserve-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0 8px;
+    background: rgba(0, 0, 0, 0.65);
+    border-top: 1px solid rgba(212, 175, 55, 0.4);
+    z-index: 7;
+  }
+
+  .reserve-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #222;
+    border: 1.5px solid #555;
+    transition: all 0.2s;
+  }
+
+  .reserve-dot.active {
+    background: radial-gradient(circle at 30% 30%, #fff, #00e5ff);
+    border-color: #fff;
+    box-shadow: 0 0 10px #00e5ff;
+  }
+
+  .reserve-dot.hot {
+    background: radial-gradient(circle at 30% 30%, #fff, #ff1744);
+    border-color: #ffe600;
+    box-shadow: 0 0 12px #ff1744;
+  }
+
+  /* 下部操作ユニット（設定ボタン＆大型PUSHボタン） */
+  .control-deck {
+    position: relative;
+    height: 112px;
+    background: linear-gradient(180deg, #1b1d26 0%, #0d0e12 100%);
+    border-radius: 0 0 18px 18px;
+    margin-top: 6px;
+    border-top: 3px solid var(--gold-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 12px;
+    z-index: 60;
+    touch-action: manipulation;
+  }
+
+  .push-btn-base {
+    width: 102px;
+    height: 102px;
+  }
+
+  .push-btn {
+    width: 82px;
+    height: 82px;
+    font-size: 20px;
+    touch-action: manipulation;
+  }
+
+  .side-btn, .reset-btn {
+    padding: 7px 8px;
+    font-size: 10px;
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 375px) {
+    .cabinet {
+      border-radius: 24px 24px 20px 20px;
+      padding: 8px;
+    }
+    .mecha-svg {
+      width: 196px;
+      height: 86px;
+    }
+    .reel-box {
+      height: 82px;
+    }
+    .reel-num {
+      font-size: 40px;
+    }
+    .control-deck {
+      height: 104px;
+    }
+    .push-btn-base {
+      width: 94px;
+      height: 94px;
+    }
+    .push-btn {
+      width: 76px;
+      height: 76px;
+      font-size: 18px;
+    }
+  }
+
+  /* 左：カスタム設定ボタン */
+  .side-btn {
+    position: absolute;
+    left: 16px;
+    background: linear-gradient(180deg, #333745, #1a1c24);
+    border: 1.5px solid var(--gold-main);
+    color: var(--gold-light);
+    font-family: 'M PLUS 1p', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #000;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .side-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #000;
+  }
+
+  /* 右：リセットボタン（FEVER後に次へ進む用） */
+  .reset-btn {
+    position: absolute;
+    right: 16px;
+    background: linear-gradient(180deg, #3a2328, #1f1014);
+    border: 1.5px solid #ff5277;
+    color: #ffd6e0;
+    font-family: 'M PLUS 1p', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #000;
+    text-align: center;
+    line-height: 1.2;
+    display: none;
+  }
+  .cabinet.fever .reset-btn {
+    display: block;
+  }
+  .reset-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #000;
+  }
+
+  /* 中央：大型立体PUSHボタン */
+  .push-btn-base {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #444, #111);
+    border: 4px solid var(--gold-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.9);
+  }
+
+  .push-btn {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 35% 30%, #80f9ff 0%, #0088ff 55%, #003380 100%);
+    color: #fff;
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    cursor: pointer;
+    box-shadow:
+      0 6px 0 #002255,
+      0 0 18px rgba(0, 170, 255, 0.7),
+      inset 0 3px 8px rgba(255, 255, 255, 0.8);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+
+  .push-btn:active {
+    transform: translateY(5px);
+    box-shadow:
+      0 1px 0 #002255,
+      0 0 25px rgba(0, 243, 255, 1);
+  }
+
+  /* チャンス時のPUSHボタンバイブ発光 */
+  .push-btn.chance {
+    background: radial-gradient(circle at 35% 30%, #fff 0%, #ff0055 50%, #800022 100%);
+    box-shadow:
+      0 6px 0 #4d0013,
+      0 0 30px #ff0055,
+      inset 0 3px 10px #fff;
+    animation: btnVibe 0.15s infinite alternate;
+  }
+
+  @keyframes btnVibe {
+    from { transform: scale(1) rotate(-2deg); }
+    to { transform: scale(1.07) rotate(2deg); }
+  }
+
+  /* 設定モーダル */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #181a22;
+    border: 2px solid var(--gold-main);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 360px;
+    padding: 20px;
+    box-shadow: 0 10px 30px #000;
+  }
+
+  .modal-card h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    color: var(--gold-light);
+    text-align: center;
+  }
+
+  .form-group {
+    margin-bottom: 10px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    color: #ccc;
+    margin-bottom: 4px;
+  }
+
+  .form-group input, .form-group textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #0d0e12;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .modal-actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .btn-save {
+    background: linear-gradient(90deg, var(--gold-main), #ffae00);
+    color: #111;
+  }
+  .btn-share {
+    background: #0088ff;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div class="cabinet" id="cabinet">
+  <div class="outer-frame">
+    <div class="led-tube"></div>
+    <div class="top-header" id="secretHeader" title="5回タップで裏モード発動">NEO STELLA // BIRTHDAY SPECIAL</div>
+
+    <div class="board-area">
+      <div class="board-bg-grid"></div>
+      <canvas id="ballCanvas"></canvas>
+
+      <!-- 上部変形「海苔」役物 -->
+      <div class="mecha-unit">
+        <svg class="mecha-svg" viewBox="0 0 260 120">
+          <defs>
+            <!-- 海苔の深い黒緑グラデーション -->
+            <linearGradient id="noriGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1b3320"/>
+              <stop offset="50%" stop-color="#0d1a10"/>
+              <stop offset="100%" stop-color="#060d08"/>
+            </linearGradient>
+            <!-- 海苔の質感パターン（細かい穴・繊維風） -->
+            <pattern id="noriTexture" width="6" height="6" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="0.8" fill="#2d5234" opacity="0.55"/>
+              <circle cx="5" cy="4" r="0.6" fill="#030804" opacity="0.8"/>
+            </pattern>
+            <!-- 大当たり時の後光 -->
+            <radialGradient id="feverGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#ffe600"/>
+              <stop offset="100%" stop-color="#ff6a00" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- 大当たり時に海苔の割れ目から出現する黄金おにぎり＆後光 -->
+          <g class="nori-core">
+            <circle cx="130" cy="60" r="46" fill="url(#feverGlow)"/>
+            <!-- 白米おにぎり -->
+            <path d="M130,26 C142,26 160,64 156,78 C153,88 107,88 104,78 C100,64 118,26 130,26 Z" fill="#ffffff" stroke="#ffe600" stroke-width="2"/>
+            <!-- 梅干し・イクラ風の赤い宝石 -->
+            <circle cx="130" cy="58" r="9" fill="#ff1744"/>
+            <circle cx="127" cy="55" r="2.5" fill="#ffffff" opacity="0.85"/>
+          </g>
+
+          <!-- 左半分の海苔 -->
+          <g class="nori-left">
+            <polygon points="62,20 130,20 126,38 133,56 127,76 131,98 62,98" fill="url(#noriGrad)" stroke="#d4af37" stroke-width="2"/>
+            <polygon points="62,20 130,20 126,38 133,56 127,76 131,98 62,98" fill="url(#noriTexture)"/>
+            <!-- パリッとした照りハイライト -->
+            <line x1="72" y1="28" x2="115" y2="28" stroke="#4c8c58" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+            <line x1="72" y1="34" x2="96" y2="34" stroke="#4c8c58" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+          </g>
+
+          <!-- 右半分の海苔 -->
+          <g class="nori-right">
+            <polygon points="130,20 198,20 198,98 131,98 127,76 133,56 126,38" fill="url(#noriGrad)" stroke="#d4af37" stroke-width="2"/>
+            <polygon points="130,20 198,20 198,98 131,98 127,76 133,56 126,38" fill="url(#noriTexture)"/>
+            <!-- 味付け海苔風の金文字ラベルワンポイント -->
+            <rect x="164" y="68" width="24" height="20" rx="3" fill="#b71c1c" stroke="#ffe600" stroke-width="1"/>
+            <text x="176" y="82" font-size="11" font-weight="900" fill="#ffe600" text-anchor="middle">味付</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- メイン液晶 -->
+      <div class="lcd-screen">
+        <div class="target-banner" id="targetBanner">祝！誕生日特別仕様（1/399）</div>
+        <div class="spin-counter" id="spinCounter">現在 0 回転</div>
+
+        <div class="reels-wrapper">
+          <div class="reel-box">
+            <div class="reel-num seven" id="reel0">7</div>
+            <div class="reel-sub">HAPPY</div>
+          </div>
+          <div class="reel-box">
+            <div class="reel-num seven" id="reel1">7</div>
+            <div class="reel-sub">BIRTHDAY</div>
+          </div>
+          <div class="reel-box">
+            <div class="reel-num seven" id="reel2">7</div>
+            <div class="reel-sub">FEVER</div>
+          </div>
+        </div>
+
+        <div class="status-telop" id="statusTelop">下のPUSHボタンで1回抽選！</div>
+
+        <!-- 3000 FEVER 祝福オーバーレイ（顔写真カットイン対応） -->
+        <div class="fever-overlay" id="feverOverlay">
+          <div class="fever-badge">BIRTHDAY HYPER BONUS</div>
+          <div class="friend-photo-wrap" id="photoWrap">
+            <img src="friend.jpg" alt="主役" class="friend-photo" id="friendPhoto" onerror="document.getElementById('photoWrap').style.display='none'">
+          </div>
+          <div class="rainbow-3000">20さいFEVER</div>
+          <div class="bday-title" id="feverTitle">HAPPY BIRTHDAY!</div>
+          <div class="bday-msg" id="feverMsg">お誕生日おめでとう！最高の一年になりますように！</div>
+        </div>
+      </div>
+
+      <!-- 保留ランプ -->
+      <div class="reserve-bar">
+        <span style="font-size:10px; color:#aaa; font-weight:900;">保留</span>
+        <div class="reserve-dot" id="res0"></div>
+        <div class="reserve-dot" id="res1"></div>
+        <div class="reserve-dot" id="res2"></div>
+        <div class="reserve-dot" id="res3"></div>
+      </div>
+
+    </div>
+
+      <!-- 暗転演出オーバーレイ -->
+      <div class="blackout-overlay" id="blackoutOverlay">
+        <div class="blackout-text" id="blackoutText">……静寂の暗転……</div>
+        <div class="blackout-push-hint" id="blackoutPushHint">暗転中チャンス！PUSHを押せ！！</div>
+      </div>
+
+      <!-- 顔写真カットイン演出オーバーレイ -->
+      <div class="cutin-overlay" id="cutinOverlay">
+        <div class="cutin-banner" id="cutinBanner">SPECIAL CUT-IN</div>
+        <div class="cutin-photo-ring" id="cutinPhotoRing">
+          <img src="friend.jpg" alt="主役カットイン" class="cutin-photo" id="cutinPhoto" onerror="document.getElementById('cutinPhotoRing').style.display='none'">
+        </div>
+        <div class="cutin-name" id="cutinName">大切な友達</div>
+        <div class="cutin-sub" id="cutinSub">海苔が割れるか…！？</div>
+      </div>
+
+    <!-- 下部操作デッキ -->
+    <div class="control-deck">
+      <button class="side-btn" id="openSettingsBtn">主役設定<br>＆共有</button>
+
+      <div class="push-btn-base">
+        <button class="push-btn" id="pushBtn">PUSH</button>
+      </div>
+
+      <button class="reset-btn" id="resetBtn">もう1回<br>遊ぶ</button>
+    </div>
+  </div>
+</div>
+
+<!-- カスタマイズ設定モーダル -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-card">
+    <h2>誕生日台カスタマイズ</h2>
+    <div class="form-group">
+      <label>主役の名前</label>
+      <input type="text" id="inputName" placeholder="例：たかし">
+    </div>
+    <div class="form-group">
+      <label>サブタイトル（年齢など）</label>
+      <input type="text" id="inputAge" placeholder="例：25歳おめでとう！">
+    </div>
+    <div class="form-group">
+      <label>大当たり時のお祝いメッセージ</label>
+      <textarea id="inputMsg" rows="3" placeholder="例：生まれてきてくれてありがとう！今年も最高に楽しもう！"></textarea>
+    </div>
+    <div class="form-group">
+      <label>大当たり時の顔写真（friend.jpg を上書き選択可）</label>
+      <input type="file" id="inputPhoto" accept="image/*">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-share" id="copyUrlBtn">専用URLをコピー</button>
+      <button class="btn-save" id="saveSettingsBtn">決定して戻る</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ★大当たり確率設定（ここを 1 / 99 や 1 / 39.9 に変えることも可能）
+  const HIT_PROBABILITY = 1 / 399;
+
+  // ★各タイミングで鳴らす音声（ローカルファイル名 / https://〜 URL / data:audio/...;base64,...）をここに直接固定
+  const MP3_FILES = {
+    spinStart: 'titlecall.mp3',      // 回転開始時
+    reachStart: 'get_3.mp3',         // リーチ発生時
+    cutin: 'free_sound1062.mp3',     // カットイン時
+    blackout: 'sakibare_01.wav',     // 暗転突入時
+    push: 'power.mp3',               // PUSHボタン押下時
+    fever: 'announce.mp3'            // 大当たり（20さいFEVER）時
+  };
+
+  let currentAudio = null;
+  function playMp3(key) {
+    const source = MP3_FILES[key];
+    if (!source) return false;
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+    const audio = new Audio(source);
+    audio.volume = 0.85;
+    currentAudio = audio;
+    audio.play().catch(() => {});
+    return true;
+  }
+
+  // URLパラメータから初期設定読み込み
+  const params = new URLSearchParams(window.location.search);
+  const state = {
+    name: params.get('name') || '大切な友達',
+    age: params.get('age') || 'HAPPY BIRTHDAY!',
+    message: params.get('msg') || 'お誕生日おめでとう！笑顔あふれる最高の一年になりますように！',
+    reserves: [], // { hot: boolean, hit: boolean }
+    isSpinning: false,
+    isReach: false,
+    isFever: false,
+    spinCount: 0,
+    shooting: false,
+    forceNextHit: false, // 隠しコマンド用フラグ
+    secretTapCount: 0
+  };
+
+  // DOM要素
+  const cabinet = document.getElementById('cabinet');
+  const reels = [document.getElementById('reel0'), document.getElementById('reel1'), document.getElementById('reel2')];
+  const resDots = [document.getElementById('res0'), document.getElementById('res1'), document.getElementById('res2'), document.getElementById('res3')];
+  const statusTelop = document.getElementById('statusTelop');
+  const spinCounter = document.getElementById('spinCounter');
+  const pushBtn = document.getElementById('pushBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const targetBanner = document.getElementById('targetBanner');
+  const feverTitle = document.getElementById('feverTitle');
+  const feverMsg = document.getElementById('feverMsg');
+  const blackoutOverlay = document.getElementById('blackoutOverlay');
+  const blackoutText = document.getElementById('blackoutText');
+  const blackoutPushHint = document.getElementById('blackoutPushHint');
+  let isBlackoutPhase = false;
+  const cutinOverlay = document.getElementById('cutinOverlay');
+  const cutinBanner = document.getElementById('cutinBanner');
+  const cutinName = document.getElementById('cutinName');
+  const cutinSub = document.getElementById('cutinSub');
+  const cutinPhoto = document.getElementById('cutinPhoto');
+  const cutinPhotoRing = document.getElementById('cutinPhotoRing');
+  let specialPhaseActive = false;
+  let specialTimers = [];
+
+  function clearSpecialTimers() {
+    specialTimers.forEach(id => clearTimeout(id));
+    specialTimers = [];
+    specialPhaseActive = false;
+    isBlackoutPhase = false;
+    blackoutOverlay.classList.remove('active');
+    blackoutPushHint.classList.remove('active');
+    cutinOverlay.classList.remove('active');
+  }
+
+  function applyCustomTexts() {
+    targetBanner.textContent = `祝・${state.name} 誕生祭（1/399）`;
+    feverTitle.textContent = `${state.name} ${state.age}`;
+    feverMsg.textContent = state.message;
+    cutinName.textContent = `${state.name} ${state.age}`;
+  }
+  applyCustomTexts();
+
+  // 隠しコマンド：上部ロゴ5回タップで次回大当たり確定（ハマり救済用）
+  document.getElementById('secretHeader').addEventListener('click', () => {
+    state.secretTapCount++;
+    if (state.secretTapCount >= 5) {
+      state.secretTapCount = 0;
+      state.forceNextHit = true;
+      initAudio();
+      playKyuin();
+      // 保留ランプを赤く点灯させて確定演出
+      resDots.forEach(d => d.className = 'reserve-dot hot');
+      statusTelop.innerHTML = '<span class="reach-alert">★ 裏モード発動（次回確定） ★</span>';
+    }
+  });
+
+  // Web Audio API サウンドエンジン
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, type, duration, vol = 0.15, delay = 0) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  }
+
+  // 一発告知「キュイン！キュイン！」音
+  function playKyuin() {
+    initAudio();
+    if (playMp3('fever')) return;
+    [0, 0.24].forEach((offset) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(950, audioCtx.currentTime + offset);
+      osc.frequency.exponentialRampToValueAtTime(2800, audioCtx.currentTime + offset + 0.16);
+      gain.gain.setValueAtTime(0.22, audioCtx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.22);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + offset);
+      osc.stop(audioCtx.currentTime + offset + 0.22);
+    });
+  }
+
+  // ハッピーバースデー・ハイパーファンファーレ
+  function playBirthdayFanfare() {
+    initAudio();
+    if (MP3_FILES.fever) return;
+    const notes = [
+      { f: 523.25, d: 0.15, t: 0.0 },  // C5
+      { f: 523.25, d: 0.15, t: 0.18 }, // C5
+      { f: 587.33, d: 0.35, t: 0.36 }, // D5
+      { f: 523.25, d: 0.35, t: 0.74 }, // C5
+      { f: 698.46, d: 0.35, t: 1.12 }, // F5
+      { f: 659.25, d: 0.65, t: 1.50 }, // E5
+      { f: 783.99, d: 0.20, t: 2.25 }, // G5
+      { f: 1046.5, d: 0.80, t: 2.48 }  // C6
+    ];
+    notes.forEach(n => {
+      playTone(n.f, 'square', n.d, 0.14, n.t);
+      playTone(n.f * 1.5, 'triangle', n.d, 0.10, n.t);
+    });
+  }
+
+  // パチンコ玉＆紙吹雪キャンバス
+  const canvas = document.getElementById('ballCanvas');
+  const ctx = canvas.getContext('2d');
+  let balls = [];
+  let confetti = [];
+
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function spawnConfetti() {
+    const colors = ['#ff0055', '#ffe600', '#00f3ff', '#00ff88', '#ffffff'];
+    for (let i = 0; i < 90; i++) {
+      confetti.push({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.7) * 14,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360
+      });
+    }
+  }
+
+  // ボタン1回押下ごとの単発抽選・回転スタート
+  function spinOnce() {
+    if (state.isSpinning || state.isFever) return;
+
+    // 1/399のガチ抽選（隠しコマンド有効時は確定）
+    const willHit = state.forceNextHit || (Math.random() < HIT_PROBABILITY);
+    if (state.forceNextHit) state.forceNextHit = false;
+
+    // 当たり時は80%で赤ランプ、ハズレ時も約2%でガセ赤ランプ演出
+    const isHot = willHit ? (Math.random() < 0.8) : (Math.random() < 0.02);
+    resDots.forEach((dot, idx) => {
+      dot.className = idx === 0 ? (isHot ? 'reserve-dot hot' : 'reserve-dot active') : 'reserve-dot';
+    });
+    if (!playMp3('spinStart')) playTone(isHot ? 880 : 660, 'triangle', 0.12, 0.12);
+
+    state.isSpinning = true;
+    state.isReach = false;
+    state.spinCount++;
+    spinCounter.textContent = `現在 ${state.spinCount} 回転`;
+    cabinet.classList.remove('reach');
+    pushBtn.classList.remove('chance');
+
+    // ハズレ時の図柄生成（約15%でリーチ・テンパイ発生）
+    const n1 = Math.floor(Math.random() * 9) + 1;
+    const n3 = Math.random() < 0.15 ? n1 : ((n1 % 9) + 1);
+    let n2 = Math.floor(Math.random() * 9) + 1;
+    if (n1 === n3 && n2 === n1) n2 = (n1 % 9) + 1;
+
+    const targetNums = willHit ? ['7', '7', '7'] : [String(n1), String(n2), String(n3)];
+    const isTenpai = targetNums[0] === targetNums[2];
+
+    // 演出を長めに引き伸ばし（通常約4.2秒、リーチ時は約9.5秒）
+    const totalTicks = isTenpai ? 118 : 52;
+    let chanceTriggered = false;
+
+    statusTelop.innerHTML = '海苔チャージ中…抽選スタート！';
+    let ticks = 0;
+    const spinTimer = setInterval(() => {
+      ticks++;
+
+      // 1桁目（左リール）停止は少し引っ張って22tick目
+      if (ticks < 22) {
+        reels[0].textContent = Math.floor(Math.random() * 9) + 1;
+      } else {
+        reels[0].textContent = targetNums[0];
+      }
+
+      // 3桁目（右リール）停止は40tick目
+      if (ticks < 40) {
+        reels[2].textContent = Math.floor(Math.random() * 9) + 1;
+      } else {
+        reels[2].textContent = targetNums[2];
+      }
+
+      // 2桁目（中リール）は最後まで回転
+      if (ticks < totalTicks) {
+        reels[1].textContent = Math.floor(Math.random() * 9) + 1;
+      }
+
+      // 序盤のドキドキステップ演出
+      if (ticks === 12) {
+        playTone(523.25, 'triangle', 0.12, 0.12);
+        statusTelop.innerHTML = 'パリッと鳴るか…！？';
+      }
+
+      // 左右テンパイ（リーチ発生）
+      if (ticks === 40 && isTenpai) {
+        if (!playMp3('reachStart')) {
+          playTone(587.33, 'sawtooth', 0.35, 0.16);
+          playTone(880, 'sawtooth', 0.45, 0.16, 0.12);
+        }
+        state.isReach = true;
+        cabinet.classList.add('reach');
+        statusTelop.innerHTML = '<span class="reach-alert">★ 誕生祭リーチ発生！海苔が揺れる…！ ★</span>';
+      }
+
+      // リーチ中盤の段階的煽り
+      if (ticks === 66 && isTenpai) {
+        playTone(698.46, 'triangle', 0.2, 0.14);
+        statusTelop.innerHTML = '<span class="reach-alert">★★★ 激熱！中リール減速中…！ ★★★</span>';
+      }
+
+      // リーチ終盤の煽り（暗転前のPUSH演出はなし）
+      if (ticks === 76 && isTenpai) {
+        playTone(783.99, 'triangle', 0.18, 0.13);
+        statusTelop.innerHTML = '<span class="reach-alert">海苔が激しく震えている……！</span>';
+      }
+
+      // 終盤（88tick目）：当たり時は省略せず必ず突入、ハズレリーチ時は40%でランダム発生
+      const shouldSpecial = (willHit) || (isTenpai && Math.random() < 0.4);
+      if (ticks === 88 && shouldSpecial && !specialPhaseActive) {
+        clearInterval(spinTimer);
+        specialPhaseActive = true;
+        statusTelop.innerHTML = '<span class="reach-alert">バースデーカットイン〜ほんまあつい</span>';
+
+        if (willHit && !isTenpai) {
+          state.isReach = true;
+          cabinet.classList.add('reach');
+          playTone(587.33, 'sawtooth', 0.25, 0.15);
+        }
+
+        // 1) 顔写真カットイン（約2.6秒間表示）
+        cutinBanner.textContent = willHit ? 'HYPER BIRTHDAY CUT-IN' : 'CHANCE CUT-IN';
+        cutinSub.textContent = willHit ? '超激熱！成人FEVERの予感……！' : '祈れ！';
+        if (cutinPhoto.complete && cutinPhoto.naturalWidth > 0) {
+          cutinPhotoRing.style.display = 'block';
+        }
+        cutinOverlay.classList.add('active');
+        if (!playMp3('cutin')) {
+          playTone(783.99, 'sawtooth', 0.3, 0.14);
+          playTone(1046.5, 'triangle', 0.4, 0.14, 0.15);
+        }
+
+        // 2) カットイン終了後、画面暗転＆PUSHボタン待機（約2.8秒間暗転）
+        const t1 = setTimeout(() => {
+          cutinOverlay.classList.remove('active');
+          isBlackoutPhase = true;
+          blackoutText.textContent = willHit ? '……時は過ぎ……今は１２月！！' : '……大人になれ……';
+          blackoutPushHint.textContent = willHit ? '今だ！PUSHで一発告知！？' : '祝え！PUSHを押せ！！';
+          blackoutPushHint.classList.add('active');
+          blackoutOverlay.classList.add('active');
+          pushBtn.classList.add('chance');
+          if (!playMp3('blackout')) {
+            playTone(392.0, 'sine', 0.6, 0.12);
+            playTone(1046.5, 'square', 0.18, 0.14, 0.25);
+          }
+        }, 2600);
+
+        // 3) 暗転明けで中リール停止＆結果判定（さらに約2.8秒の暗転後）
+        const t2 = setTimeout(() => {
+          blackoutOverlay.classList.remove('active');
+          specialPhaseActive = false;
+          reels[1].textContent = targetNums[1];
+          pushBtn.classList.remove('chance');
+          resDots.forEach(dot => dot.className = 'reserve-dot');
+
+          if (willHit) {
+            triggerFever();
+          } else {
+            state.isSpinning = false;
+            cabinet.classList.remove('reach');
+            statusTelop.textContent = 'まだまだ子供か…！次のPUSHにかけよう！';
+          }
+        }, 5400);
+
+        specialTimers.push(t1, t2);
+        return;
+      }
+
+      // 非カットイン時の停止判定
+      if (ticks >= totalTicks) {
+        clearInterval(spinTimer);
+        reels[1].textContent = targetNums[1];
+        pushBtn.classList.remove('chance');
+        resDots.forEach(dot => dot.className = 'reserve-dot');
+
+        if (willHit) {
+          triggerFever();
+        } else {
+          state.isSpinning = false;
+          cabinet.classList.remove('reach');
+          statusTelop.textContent = isTenpai ? '今度は…！' : 'ハズレ！もう1回PUSHで抽選！';
+        }
+      }
+    }, 80);
+
+    state.currentSpinTimer = spinTimer;
+    state.currentWillHit = willHit;
+  }
+
+  function triggerFever() {
+    if (state.isFever) return;
+    clearInterval(state.currentSpinTimer);
+    clearSpecialTimers();
+    reels.forEach(r => { r.textContent = '7'; r.classList.add('seven'); });
+    resDots.forEach(dot => dot.className = 'reserve-dot hot');
+    state.isFever = true;
+    state.isSpinning = false;
+    state.isReach = false;
+    pushBtn.classList.remove('chance');
+    cabinet.classList.remove('reach');
+    cabinet.classList.add('fever', 'shaking');
+
+    playKyuin();
+    setTimeout(playBirthdayFanfare, 480);
+    spawnConfetti();
+    statusTelop.innerHTML = `<span class="reach-alert">${state.spinCount}回転目で 成人FEVER 達成！！</span>`;
+
+    setTimeout(() => {
+      cabinet.classList.remove('shaking');
+    }, 1200);
+  }
+
+  // PUSHボタン操作（1回押すごとに1回抽選／リーチ中の激熱演出）
+  function handlePushAction() {
+    initAudio();
+    if (!playMp3('push')) playTone(440, 'square', 0.08, 0.15);
+
+    // オーバーレイが残留している場合の安全解除
+    if (!state.isSpinning && !state.isFever) {
+      clearSpecialTimers();
+      cabinet.classList.remove('reach');
+      pushBtn.classList.remove('chance');
+    }
+
+    if (state.isFever) {
+      spawnConfetti();
+      playKyuin();
+      cabinet.classList.add('shaking');
+      setTimeout(() => cabinet.classList.remove('shaking'), 400);
+      return;
+    }
+
+    if (state.isSpinning) {
+      // 暗転中やカットイン中にPUSHを押したときの演出
+      if (isBlackoutPhase) {
+        if (state.currentWillHit) {
+          triggerFever();
+        } else {
+          // ハズレ暗転中もPUSHで手応え＆光フラッシュ演出
+          cabinet.classList.add('shaking');
+          setTimeout(() => cabinet.classList.remove('shaking'), 250);
+          playTone(880, 'triangle', 0.12, 0.15);
+          blackoutPushHint.textContent = 'この身に刻め……！';
+        }
+        return;
+      }
+      statusTelop.innerHTML = '<span class="reach-alert">大人になりたい……！</span>';
+      return;
+    }
+
+    spinOnce();
+  }
+
+  pushBtn.addEventListener('click', handlePushAction);
+
+  // FEVER後のリセットボタン
+  resetBtn.addEventListener('click', () => {
+    initAudio();
+    state.isFever = false;
+    state.spinCount = 0;
+    spinCounter.textContent = '現在 0 回転';
+    resDots.forEach(dot => dot.className = 'reserve-dot');
+    cabinet.classList.remove('fever');
+    statusTelop.textContent = '再スタート！PUSHボタンで抽選！';
+  });
+
+  // アニメーションループ（紙吹雪）
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const c = confetti[i];
+      c.x += c.vx;
+      c.y += c.vy;
+      c.vy += 0.25;
+      c.vx *= 0.98;
+      c.rot += 8;
+
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate((c.rot * Math.PI) / 180);
+      ctx.fillStyle = c.color;
+      ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+      ctx.restore();
+
+      if (c.y > canvas.height + 20) confetti.splice(i, 1);
+    }
+
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // 設定モーダル制御
+  const modal = document.getElementById('settingsModal');
+  const inputName = document.getElementById('inputName');
+  const inputAge = document.getElementById('inputAge');
+  const inputMsg = document.getElementById('inputMsg');
+
+  document.getElementById('openSettingsBtn').addEventListener('click', () => {
+    inputName.value = state.name;
+    inputAge.value = state.age;
+    inputMsg.value = state.message;
+    modal.classList.add('open');
+  });
+
+  document.getElementById('inputPhoto').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = document.getElementById('friendPhoto');
+      const wrap = document.getElementById('photoWrap');
+      const cImg = document.getElementById('cutinPhoto');
+      const cRing = document.getElementById('cutinPhotoRing');
+      img.src = ev.target.result;
+      wrap.style.display = 'block';
+      if (cImg && cRing) {
+        cImg.src = ev.target.result;
+        cRing.style.display = 'block';
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+    state.name = inputName.value.trim() || '大切な友達';
+    state.age = inputAge.value.trim() || 'HAPPY BIRTHDAY!';
+    state.message = inputMsg.value.trim() || 'お誕生日おめでとう！';
+    applyCustomTexts();
+    modal.classList.remove('open');
+  });
+
+  document.getElementById('copyUrlBtn').addEventListener('click', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('name', inputName.value.trim() || state.name);
+    url.searchParams.set('age', inputAge.value.trim() || state.age);
+    url.searchParams.set('msg', inputMsg.value.trim() || state.message);
+    navigator.clipboard.writeText(url.toString()).then(() => {
+      alert('カスタマイズ済みURLをコピーしました！');
+    }).catch(() => {
+      prompt('以下のURLをコピーして友達に送ってください：', url.toString());
+    });
+  });
+})();
+</script>
+</body>
+</html>
