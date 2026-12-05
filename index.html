@@ -36,7 +36,6 @@
     touch-action: manipulation;
   }
 
-  /* 画面揺れアニメーション */
   @keyframes shake {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
     20% { transform: translate(-6px, 4px) rotate(-0.8deg); }
@@ -48,7 +47,6 @@
     animation: shake 0.35s infinite;
   }
 
-  /* 筐体全体（スマホ縦画面最適化） */
   .cabinet {
     position: relative;
     width: 100%;
@@ -68,7 +66,6 @@
     justify-content: space-between;
   }
 
-  /* ネオステラ風ゴールド＆レインボー外枠 */
   .outer-frame {
     position: relative;
     flex: 1;
@@ -81,7 +78,6 @@
     overflow: hidden;
   }
 
-  /* レインボーLEDチューブ（左右・上部） */
   .led-tube {
     position: absolute;
     top: 4px;
@@ -114,7 +110,6 @@
     100% { background-position: 300% 50%; }
   }
 
-  /* 上部ロゴプレート（隠しコマンド用タップ領域） */
   .top-header {
     text-align: center;
     font-family: 'Black Ops One', sans-serif;
@@ -127,7 +122,6 @@
     cursor: pointer;
   }
 
-  /* メイン液晶＋盤面エリア */
   .board-area {
     position: relative;
     flex: 1;
@@ -141,7 +135,6 @@
     box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.95);
   }
 
-  /* 盤面釘＆光の装飾 */
   .board-bg-grid {
     position: absolute;
     inset: 0;
@@ -151,7 +144,6 @@
     pointer-events: none;
   }
 
-  /* 玉発射軌道と玉 */
   #ballCanvas {
     position: absolute;
     inset: 0;
@@ -161,7 +153,6 @@
     z-index: 6;
   }
 
-  /* 上部変形「海苔」役物 */
   .mecha-unit {
     position: relative;
     width: 100%;
@@ -193,7 +184,6 @@
     transition: opacity 0.35s ease-out, transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
 
-  /* FEVER（大当たり）時に海苔がパリッと割れて黄金の輝きが出現 */
   .cabinet.fever .nori-left {
     transform: rotate(-16deg) translate(-22px, -4px);
   }
@@ -210,7 +200,6 @@
     filter: drop-shadow(0 0 18px rgba(255, 230, 0, 0.85));
   }
 
-  /* 暗転（ブラックアウト）演出 */
   .blackout-overlay {
     position: absolute;
     inset: 0;
@@ -258,7 +247,6 @@
     animation: pulseText 0.35s infinite alternate;
   }
 
-  /* 顔写真カットイン演出 */
   .cutin-overlay {
     position: absolute;
     inset: 0;
@@ -323,7 +311,6 @@
     text-shadow: 0 2px 6px #000;
   }
 
-  /* 液晶ディスプレイ領域 */
   .lcd-screen {
     position: relative;
     margin: -10px 14px 8px;
@@ -347,7 +334,6 @@
     background: radial-gradient(circle at center, #3b1c0a 0%, #12061f 100%);
   }
 
-  /* 主役ターゲット＆確率表示バナー */
   .target-banner {
     width: 100%;
     background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.25), transparent);
@@ -380,7 +366,7 @@
 
   .reel-box {
     width: 31%;
-    height: 92px;
+    height: 96px;
     background: linear-gradient(180deg, #090c14 0%, #18233c 50%, #090c14 100%);
     border: 2px solid var(--gold-main);
     border-radius: 10px;
@@ -394,19 +380,59 @@
     transition: border-color 0.2s, box-shadow 0.2s;
   }
 
-  /* ★ノーマルリーチ中の中リール強調＆行ったり来たり演出 */
+  /* テンパイした左右リールをゴールド発光 */
+  .reel-box.tenpai-locked {
+    border-color: #ffe600;
+    box-shadow: 0 0 14px rgba(255, 230, 0, 0.75), inset 0 0 10px rgba(255, 230, 0, 0.25);
+  }
+
+  /* ノーマルリーチ中の中リール専用デザイン */
   .reel-box.normal-reach-reel {
     border-color: #ff2a85;
-    box-shadow: 0 0 16px rgba(255, 42, 133, 0.8), inset 0 0 14px rgba(255, 230, 0, 0.25);
+    box-shadow: 0 0 18px rgba(255, 42, 133, 0.9), inset 0 0 16px rgba(255, 0, 85, 0.35);
+    background: linear-gradient(180deg, #1b0816 0%, #38102a 50%, #1b0816 100%);
   }
 
-  .reel-box.normal-reach-reel .reel-num {
-    animation: normalReachBob 0.36s ease-in-out infinite alternate;
+  /* 上下にチラ見えするコマ送りドラム表示 */
+  .reel-ghost {
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 20px;
+    line-height: 0.9;
+    color: rgba(255, 215, 0, 0.35);
+    height: 16px;
+    display: none;
+    pointer-events: none;
   }
 
-  @keyframes normalReachBob {
-    0% { transform: translateY(-7px) scale(1.04); }
-    100% { transform: translateY(7px) scale(1.04); }
+  .reel-box.normal-reach-reel .reel-ghost {
+    display: block;
+  }
+
+  .reel-box.normal-reach-reel .reel-sub {
+    display: none;
+  }
+
+  /* 1コマ進むごとのガコン！バウンスアニメーション */
+  @keyframes reelStepKick {
+    0% { transform: translateY(-22px) scale(0.95); filter: brightness(1.4); }
+    65% { transform: translateY(4px) scale(1.04); }
+    100% { transform: translateY(0) scale(1); filter: brightness(1); }
+  }
+
+  .reel-step-kick {
+    animation: reelStepKick 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ハズレ時の「1コマ手前ストップ」＆「1コマ行き過ぎ」演出 */
+  @keyframes nearMissShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+  }
+
+  .reel-near-miss {
+    animation: nearMissShake 0.32s ease-out;
   }
 
   .reel-num {
@@ -433,7 +459,6 @@
     margin-top: 2px;
   }
 
-  /* 演出テロップ */
   .status-telop {
     width: 100%;
     text-align: center;
@@ -464,7 +489,6 @@
     to { transform: scale(1.08); }
   }
 
-  /* 3000 FEVER 祝福オーバーレイ */
   .fever-overlay {
     position: absolute;
     inset: 0;
@@ -500,7 +524,6 @@
     margin-bottom: 4px;
   }
 
-  /* 大当たり時の友達顔写真カットイン */
   .friend-photo-wrap {
     position: relative;
     width: 92px;
@@ -574,7 +597,6 @@
     line-height: 1.35;
   }
 
-  /* 保留玉ランプ */
   .reserve-bar {
     display: flex;
     justify-content: center;
@@ -607,7 +629,6 @@
     box-shadow: 0 0 12px #ff1744;
   }
 
-  /* 下部操作ユニット（設定ボタン＆大型PUSHボタン） */
   .control-deck {
     position: relative;
     height: 112px;
@@ -651,7 +672,7 @@
       height: 86px;
     }
     .reel-box {
-      height: 82px;
+      height: 86px;
     }
     .reel-num {
       font-size: 40px;
@@ -670,7 +691,6 @@
     }
   }
 
-  /* 左：カスタム設定ボタン */
   .side-btn {
     position: absolute;
     left: 16px;
@@ -692,7 +712,6 @@
     box-shadow: 0 2px 0 #000;
   }
 
-  /* 右：リセットボタン（FEVER後に次へ進む用） */
   .reset-btn {
     position: absolute;
     right: 16px;
@@ -718,7 +737,6 @@
     box-shadow: 0 2px 0 #000;
   }
 
-  /* 中央：大型立体PUSHボタン */
   .push-btn-base {
     width: 112px;
     height: 112px;
@@ -757,7 +775,6 @@
       0 0 25px rgba(0, 243, 255, 1);
   }
 
-  /* チャンス時のPUSHボタンバイブ発光 */
   .push-btn.chance {
     background: radial-gradient(circle at 35% 30%, #fff 0%, #ff0055 50%, #800022 100%);
     box-shadow:
@@ -772,7 +789,6 @@
     to { transform: scale(1.07) rotate(2deg); }
   }
 
-  /* 設定モーダル */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -916,7 +932,9 @@
             <div class="reel-sub">HAPPY</div>
           </div>
           <div class="reel-box" id="reelBox1">
+            <div class="reel-ghost" id="reel1Prev">6</div>
             <div class="reel-num seven" id="reel1">7</div>
+            <div class="reel-ghost" id="reel1Next">8</div>
             <div class="reel-sub">BIRTHDAY</div>
           </div>
           <div class="reel-box" id="reelBox2">
@@ -1050,7 +1068,9 @@
 
   const cabinet = document.getElementById('cabinet');
   const reels = [document.getElementById('reel0'), document.getElementById('reel1'), document.getElementById('reel2')];
-  const centerReelBox = document.getElementById('reelBox1');
+  const reelBoxes = [document.getElementById('reelBox0'), document.getElementById('reelBox1'), document.getElementById('reelBox2')];
+  const reel1Prev = document.getElementById('reel1Prev');
+  const reel1Next = document.getElementById('reel1Next');
   const resDots = [document.getElementById('res0'), document.getElementById('res1'), document.getElementById('res2'), document.getElementById('res3')];
   const statusTelop = document.getElementById('statusTelop');
   const spinCounter = document.getElementById('spinCounter');
@@ -1072,8 +1092,29 @@
   let specialPhaseActive = false;
   let specialTimers = [];
 
+  function wrapDigit(n) {
+    return ((n - 1 + 90) % 9) + 1;
+  }
+
+  function updateCenterReelDisplay(num, withKick = false) {
+    const cur = wrapDigit(num);
+    const prev = wrapDigit(cur - 1);
+    const next = wrapDigit(cur + 1);
+    reels[1].textContent = String(cur);
+    reel1Prev.textContent = String(prev);
+    reel1Next.textContent = String(next);
+
+    if (withKick) {
+      reels[1].classList.remove('reel-step-kick');
+      void reels[1].offsetWidth;
+      reels[1].classList.add('reel-step-kick');
+    }
+  }
+
   function setNormalReachStyle(active) {
-    centerReelBox.classList.toggle('normal-reach-reel', active);
+    reelBoxes[1].classList.toggle('normal-reach-reel', active);
+    reelBoxes[0].classList.toggle('tenpai-locked', active);
+    reelBoxes[2].classList.toggle('tenpai-locked', active);
   }
 
   function clearSpecialTimers() {
@@ -1082,6 +1123,7 @@
     specialPhaseActive = false;
     isBlackoutPhase = false;
     setNormalReachStyle(false);
+    reelBoxes[1].classList.remove('reel-near-miss');
     blackoutOverlay.classList.remove('active');
     blackoutPushHint.classList.remove('active');
     cutinOverlay.classList.remove('active');
@@ -1192,21 +1234,49 @@
     }
   }
 
-  // ノーマルリーチ中の中リール「行ったり来たり」数字生成
-  function getNormalReachReelNum(targetDigitStr, stepIndex, willHit) {
-    const targetNum = Number(targetDigitStr);
-    const prevNum = targetNum === 1 ? 9 : targetNum - 1;
-    const nextNum = targetNum === 9 ? 1 : targetNum + 1;
+  // ノーマルリーチ用の「コマ送り＆超スロー減速」スケジュールを作成
+  function buildNormalReachSequence(targetDigit, willHit) {
+    // ハズレ時は「1コマ手前で力尽きる」か「当たりを通過して1コマ行き過ぎる」の2パターン
+    const missType = Math.random() < 0.5 ? 'before' : 'overshoot';
+    const finalDigit = willHit
+      ? targetDigit
+      : (missType === 'before' ? wrapDigit(targetDigit - 1) : wrapDigit(targetDigit + 1));
 
-    // ターゲットの前後を行ったり来たりするパターン
-    const pattern = [prevNum, targetNum, nextNum, targetNum];
-    let digit = pattern[stepIndex % pattern.length];
+    // 約1.5周分（13〜15コマ）を徐々に間隔を広げながら進める
+    const totalSteps = willHit ? 14 : (missType === 'before' ? 13 : 15);
+    const startDigit = wrapDigit(finalDigit - totalSteps);
 
-    // ハズレ時は終盤でピタッと止まりそうに見せてから隣へ抜ける演出
-    if (!willHit && stepIndex >= 14) {
-      digit = stepIndex % 2 === 0 ? targetNum : nextNum;
+    const schedule = [];
+    let currentTick = 42; // テンパイ直後から開始
+
+    for (let i = 1; i <= totalSteps; i++) {
+      const digit = wrapDigit(startDigit + i);
+      const remaining = totalSteps - i;
+
+      // 残りコマ数に応じて極限までスロー減速（溜め）を作る
+      let interval = 2; // 序盤：テンポよく回転
+      if (remaining === 5) interval = 4;
+      else if (remaining === 4) interval = 5;
+      else if (remaining === 3) interval = 7;
+      else if (remaining === 2) interval = 9;
+      else if (remaining === 1) interval = 12;
+      else if (remaining === 0) interval = 15; // 最終コマの極限の溜め！
+
+      currentTick += interval;
+      schedule.push({
+        tick: currentTick,
+        digit,
+        remaining,
+        isTargetPass: digit === targetDigit && remaining > 0
+      });
     }
-    return String(digit);
+
+    return {
+      schedule,
+      finalDigit: String(finalDigit),
+      missType,
+      endTick: currentTick + 10
+    };
   }
 
   function spinOnce() {
@@ -1224,51 +1294,101 @@
     state.isSpinning = true;
     state.isReach = false;
     setNormalReachStyle(false);
+    reelBoxes[1].classList.remove('reel-near-miss');
     state.spinCount++;
     spinCounter.textContent = `現在 ${state.spinCount} 回転`;
     cabinet.classList.remove('reach');
     pushBtn.classList.remove('chance');
 
+    // ハズレ時は約25%でテンパイ（ノーマルリーチ発生率を少し高めにして体感しやすく）
     const n1 = Math.floor(Math.random() * 9) + 1;
-    const n3 = Math.random() < 0.15 ? n1 : ((n1 % 9) + 1);
+    const n3 = Math.random() < 0.25 ? n1 : ((n1 % 9) + 1);
     let n2 = Math.floor(Math.random() * 9) + 1;
     if (n1 === n3 && n2 === n1) n2 = (n1 % 9) + 1;
 
     const targetNums = willHit ? ['7', '7', '7'] : [String(n1), String(n2), String(n3)];
     const isTenpai = targetNums[0] === targetNums[2];
 
-    const totalTicks = isTenpai ? 118 : 52;
+    // リーチ時はノーマルリーチ用コマ送りスケジュールを生成
+    const reachPlan = isTenpai ? buildNormalReachSequence(Number(targetNums[0]), willHit) : null;
+    if (reachPlan) {
+      targetNums[1] = reachPlan.finalDigit;
+    }
+
+    // 終盤SP発展（カットイン＆暗転）へ分岐するか判定（当たり時は70%でSP発展、30%でノーマル直撃当たり）
+    const willBranchToSpecial = isTenpai && (
+      (willHit && Math.random() < 0.7) ||
+      (!willHit && Math.random() < 0.35)
+    );
+    const branchTick = reachPlan
+      ? reachPlan.schedule[Math.max(0, reachPlan.schedule.length - 4)].tick
+      : 88;
+
+    const totalTicks = isTenpai ? reachPlan.endTick : 52;
 
     statusTelop.innerHTML = '海苔チャージ中…抽選スタート！';
     let ticks = 0;
-    let normalReachStep = 0;
+    let planIdx = 0;
 
     const spinTimer = setInterval(() => {
       ticks++;
 
+      // 1桁目（左リール）停止
       if (ticks < 22) {
         reels[0].textContent = Math.floor(Math.random() * 9) + 1;
       } else {
         reels[0].textContent = targetNums[0];
       }
 
+      // 3桁目（右リール）停止
       if (ticks < 40) {
         reels[2].textContent = Math.floor(Math.random() * 9) + 1;
       } else {
         reels[2].textContent = targetNums[2];
       }
 
-      // 2桁目（中リール）の制御：リーチ中は「行ったり来たり」のスロー演出
-      if (ticks < totalTicks) {
-        if (isTenpai && ticks >= 46) {
-          setNormalReachStyle(true);
-          if (ticks % 3 === 0) {
-            reels[1].textContent = getNormalReachReelNum(targetNums[0], normalReachStep, willHit);
-            playTone(normalReachStep % 2 === 0 ? 640 : 720, 'sine', 0.06, 0.07);
-            normalReachStep++;
-          }
-        } else {
+      // 2桁目（中リール）の制御
+      if (!isTenpai) {
+        if (ticks < totalTicks) {
           reels[1].textContent = Math.floor(Math.random() * 9) + 1;
+        }
+      } else if (ticks < 42) {
+        reels[1].textContent = Math.floor(Math.random() * 9) + 1;
+      } else if (reachPlan && planIdx < reachPlan.schedule.length) {
+        const step = reachPlan.schedule[planIdx];
+        if (ticks >= step.tick) {
+          updateCenterReelDisplay(step.digit, true);
+
+          // 残りコマ数に応じたリアルな効果音と煽りテロップ
+          if (step.remaining >= 4) {
+            playTone(580, 'triangle', 0.08, 0.11);
+          } else if (step.remaining >= 2) {
+            playTone(740, 'triangle', 0.12, 0.14);
+            statusTelop.innerHTML =
+              '<span class="reach-alert">★ 減速中…！ ★</span>' +
+              `<span class="normal-reach-sub">「${targetNums[0]}」が近づいてくる……！</span>`;
+          } else if (step.remaining === 1) {
+            playTone(880, 'sawtooth', 0.16, 0.15);
+            statusTelop.innerHTML =
+              '<span class="reach-alert">止まれッ！！</span>' +
+              `<span class="normal-reach-sub">あと1コマ……！！</span>`;
+          } else if (step.remaining === 0) {
+            // 最終コマ着地音
+            if (willHit) {
+              playTone(1046.5, 'triangle', 0.25, 0.18);
+            } else {
+              playTone(220, 'sawtooth', 0.28, 0.16);
+              reelBoxes[1].classList.add('reel-near-miss');
+              const missLabel = reachPlan.missType === 'before'
+                ? 'うわっ！1コマ手前で止まった…！'
+                : 'ああっ！1コマ行き過ぎた…！';
+              statusTelop.innerHTML =
+                `<span class="reach-alert">${missLabel}</span>` +
+                '<span class="normal-reach-sub">あと少しだったのに……！</span>';
+            }
+          }
+
+          planIdx++;
         }
       }
 
@@ -1277,7 +1397,7 @@
         statusTelop.innerHTML = 'パリッと鳴るか…！？';
       }
 
-      // 左右テンパイ（ノーマルリーチ突入）
+      // 左右テンパイ（ノーマルリーチ開始）
       if (ticks === 40 && isTenpai) {
         if (!playMp3('reachStart')) {
           playTone(587.33, 'sawtooth', 0.35, 0.16);
@@ -1285,40 +1405,18 @@
         }
         state.isReach = true;
         cabinet.classList.add('reach');
+        setNormalReachStyle(true);
         statusTelop.innerHTML =
           '<span class="reach-alert">★ ノーマルリーチ発生！ ★</span>' +
-          '<span class="normal-reach-sub">中リールが行ったり来たり…止まるか！？</span>';
+          `<span class="normal-reach-sub">「${targetNums[0]}」狙い！中リール減速開始…！</span>`;
       }
 
-      // ノーマルリーチ中盤の煽り
-      if (ticks === 66 && isTenpai) {
-        playTone(698.46, 'triangle', 0.2, 0.14);
-        statusTelop.innerHTML =
-          '<span class="reach-alert">★ ノーマルリーチ継続中！ ★</span>' +
-          '<span class="normal-reach-sub">「' + targetNums[0] + '」の前後をスロー往復…！</span>';
-      }
-
-      // ノーマルリーチ終盤の煽り
-      if (ticks === 76 && isTenpai) {
-        playTone(783.99, 'triangle', 0.18, 0.13);
-        statusTelop.innerHTML =
-          '<span class="reach-alert">海苔が激しく震えている……！</span>' +
-          '<span class="normal-reach-sub">このまま止まるか、発展するか…！？</span>';
-      }
-
-      // 終盤（88tick目）：カットイン＆暗転突入判定
-      const shouldSpecial = (willHit) || (isTenpai && Math.random() < 0.4);
-      if (ticks === 88 && shouldSpecial && !specialPhaseActive) {
+      // 終盤でカットイン＆暗転SPリーチへ発展する場合
+      if (willBranchToSpecial && ticks === branchTick && !specialPhaseActive) {
         clearInterval(spinTimer);
         setNormalReachStyle(false);
         specialPhaseActive = true;
         statusTelop.innerHTML = '<span class="reach-alert">バースデーカットイン〜ほんまあつい</span>';
-
-        if (willHit && !isTenpai) {
-          state.isReach = true;
-          cabinet.classList.add('reach');
-          playTone(587.33, 'sawtooth', 0.25, 0.15);
-        }
 
         cutinBanner.textContent = willHit ? 'HYPER BIRTHDAY CUT-IN' : 'CHANCE CUT-IN';
         cutinSub.textContent = willHit ? '超激熱！成人FEVERの予感……！' : '祈れ！';
@@ -1365,7 +1463,7 @@
         return;
       }
 
-      // ノーマルリーチ完走（カットイン・暗転へ進まなかった場合）
+      // 停止＆最終判定
       if (ticks >= totalTicks) {
         clearInterval(spinTimer);
         setNormalReachStyle(false);
@@ -1378,9 +1476,9 @@
         } else {
           state.isSpinning = false;
           cabinet.classList.remove('reach');
-          statusTelop.textContent = isTenpai
-            ? `ノーマルリーチハズレ（${targetNums[0]}→${targetNums[1]}）…次へ！`
-            : 'ハズレ！もう1回PUSHで抽選！';
+          if (!isTenpai) {
+            statusTelop.textContent = 'ハズレ！もう1回PUSHで抽選！';
+          }
         }
       }
     }, 80);
