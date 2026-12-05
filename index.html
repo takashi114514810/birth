@@ -391,6 +391,22 @@
     position: relative;
     overflow: hidden;
     box-shadow: inset 0 0 12px #000;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  /* ★ノーマルリーチ中の中リール強調＆行ったり来たり演出 */
+  .reel-box.normal-reach-reel {
+    border-color: #ff2a85;
+    box-shadow: 0 0 16px rgba(255, 42, 133, 0.8), inset 0 0 14px rgba(255, 230, 0, 0.25);
+  }
+
+  .reel-box.normal-reach-reel .reel-num {
+    animation: normalReachBob 0.36s ease-in-out infinite alternate;
+  }
+
+  @keyframes normalReachBob {
+    0% { transform: translateY(-7px) scale(1.04); }
+    100% { transform: translateY(7px) scale(1.04); }
   }
 
   .reel-num {
@@ -433,6 +449,14 @@
     font-size: 17px;
     text-shadow: 0 0 10px #ff0055, 0 0 20px #fff;
     animation: pulseText 0.4s infinite alternate;
+  }
+
+  .normal-reach-sub {
+    display: block;
+    font-size: 11px;
+    color: #fff3b0;
+    text-shadow: 0 0 8px rgba(255, 174, 0, 0.8);
+    margin-top: 2px;
   }
 
   @keyframes pulseText {
@@ -842,18 +866,15 @@
       <div class="mecha-unit">
         <svg class="mecha-svg" viewBox="0 0 260 120">
           <defs>
-            <!-- 海苔の深い黒緑グラデーション -->
             <linearGradient id="noriGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#1b3320"/>
               <stop offset="50%" stop-color="#0d1a10"/>
               <stop offset="100%" stop-color="#060d08"/>
             </linearGradient>
-            <!-- 海苔の質感パターン（細かい穴・繊維風） -->
             <pattern id="noriTexture" width="6" height="6" patternUnits="userSpaceOnUse">
               <circle cx="2" cy="2" r="0.8" fill="#2d5234" opacity="0.55"/>
               <circle cx="5" cy="4" r="0.6" fill="#030804" opacity="0.8"/>
             </pattern>
-            <!-- 大当たり時の後光 -->
             <radialGradient id="feverGlow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#ffffff"/>
               <stop offset="45%" stop-color="#ffe600"/>
@@ -861,30 +882,23 @@
             </radialGradient>
           </defs>
 
-          <!-- 大当たり時に海苔の割れ目から出現する黄金おにぎり＆後光 -->
           <g class="nori-core">
             <circle cx="130" cy="60" r="46" fill="url(#feverGlow)"/>
-            <!-- 白米おにぎり -->
             <path d="M130,26 C142,26 160,64 156,78 C153,88 107,88 104,78 C100,64 118,26 130,26 Z" fill="#ffffff" stroke="#ffe600" stroke-width="2"/>
-            <!-- 梅干し・イクラ風の赤い宝石 -->
             <circle cx="130" cy="58" r="9" fill="#ff1744"/>
             <circle cx="127" cy="55" r="2.5" fill="#ffffff" opacity="0.85"/>
           </g>
 
-          <!-- 左半分の海苔 -->
           <g class="nori-left">
             <polygon points="62,20 130,20 126,38 133,56 127,76 131,98 62,98" fill="url(#noriGrad)" stroke="#d4af37" stroke-width="2"/>
             <polygon points="62,20 130,20 126,38 133,56 127,76 131,98 62,98" fill="url(#noriTexture)"/>
-            <!-- パリッとした照りハイライト -->
             <line x1="72" y1="28" x2="115" y2="28" stroke="#4c8c58" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
             <line x1="72" y1="34" x2="96" y2="34" stroke="#4c8c58" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
           </g>
 
-          <!-- 右半分の海苔 -->
           <g class="nori-right">
             <polygon points="130,20 198,20 198,98 131,98 127,76 133,56 126,38" fill="url(#noriGrad)" stroke="#d4af37" stroke-width="2"/>
             <polygon points="130,20 198,20 198,98 131,98 127,76 133,56 126,38" fill="url(#noriTexture)"/>
-            <!-- 味付け海苔風の金文字ラベルワンポイント -->
             <rect x="164" y="68" width="24" height="20" rx="3" fill="#b71c1c" stroke="#ffe600" stroke-width="1"/>
             <text x="176" y="82" font-size="11" font-weight="900" fill="#ffe600" text-anchor="middle">味付</text>
           </g>
@@ -897,15 +911,15 @@
         <div class="spin-counter" id="spinCounter">現在 0 回転</div>
 
         <div class="reels-wrapper">
-          <div class="reel-box">
+          <div class="reel-box" id="reelBox0">
             <div class="reel-num seven" id="reel0">7</div>
             <div class="reel-sub">HAPPY</div>
           </div>
-          <div class="reel-box">
+          <div class="reel-box" id="reelBox1">
             <div class="reel-num seven" id="reel1">7</div>
             <div class="reel-sub">BIRTHDAY</div>
           </div>
-          <div class="reel-box">
+          <div class="reel-box" id="reelBox2">
             <div class="reel-num seven" id="reel2">7</div>
             <div class="reel-sub">FEVER</div>
           </div>
@@ -913,7 +927,6 @@
 
         <div class="status-telop" id="statusTelop">下のPUSHボタンで1回抽選！</div>
 
-        <!-- 3000 FEVER 祝福オーバーレイ（顔写真カットイン対応） -->
         <div class="fever-overlay" id="feverOverlay">
           <div class="fever-badge">BIRTHDAY HYPER BONUS</div>
           <div class="friend-photo-wrap" id="photoWrap">
@@ -936,21 +949,21 @@
 
     </div>
 
-      <!-- 暗転演出オーバーレイ -->
-      <div class="blackout-overlay" id="blackoutOverlay">
-        <div class="blackout-text" id="blackoutText">……静寂の暗転……</div>
-        <div class="blackout-push-hint" id="blackoutPushHint">暗転中チャンス！PUSHを押せ！！</div>
-      </div>
+    <!-- 暗転演出オーバーレイ -->
+    <div class="blackout-overlay" id="blackoutOverlay">
+      <div class="blackout-text" id="blackoutText">……静寂の暗転……</div>
+      <div class="blackout-push-hint" id="blackoutPushHint">暗転中チャンス！PUSHを押せ！！</div>
+    </div>
 
-      <!-- 顔写真カットイン演出オーバーレイ -->
-      <div class="cutin-overlay" id="cutinOverlay">
-        <div class="cutin-banner" id="cutinBanner">SPECIAL CUT-IN</div>
-        <div class="cutin-photo-ring" id="cutinPhotoRing">
-          <img src="friend.jpg" alt="主役カットイン" class="cutin-photo" id="cutinPhoto" onerror="document.getElementById('cutinPhotoRing').style.display='none'">
-        </div>
-        <div class="cutin-name" id="cutinName">大切な友達</div>
-        <div class="cutin-sub" id="cutinSub">海苔が割れるか…！？</div>
+    <!-- 顔写真カットイン演出オーバーレイ -->
+    <div class="cutin-overlay" id="cutinOverlay">
+      <div class="cutin-banner" id="cutinBanner">SPECIAL CUT-IN</div>
+      <div class="cutin-photo-ring" id="cutinPhotoRing">
+        <img src="friend.jpg" alt="主役カットイン" class="cutin-photo" id="cutinPhoto" onerror="document.getElementById('cutinPhotoRing').style.display='none'">
       </div>
+      <div class="cutin-name" id="cutinName">大切な友達</div>
+      <div class="cutin-sub" id="cutinSub">海苔が割れるか…！？</div>
+    </div>
 
     <!-- 下部操作デッキ -->
     <div class="control-deck">
@@ -994,17 +1007,15 @@
 
 <script>
 (() => {
-  // ★大当たり確率設定（ここを 1 / 99 や 1 / 39.9 に変えることも可能）
   const HIT_PROBABILITY = 1 / 399;
 
-  // ★各タイミングで鳴らす音声（ローカルファイル名 / https://〜 URL / data:audio/...;base64,...）をここに直接固定
   const MP3_FILES = {
-    spinStart: 'titlecall.mp3',      // 回転開始時
-    reachStart: 'get_3.mp3',         // リーチ発生時
-    cutin: 'free_sound1062.mp3',     // カットイン時
-    blackout: 'sakibare_01.wav',     // 暗転突入時
-    push: 'power.mp3',               // PUSHボタン押下時
-    fever: 'announce.mp3'            // 大当たり（20さいFEVER）時
+    spinStart: 'titlecall.mp3',
+    reachStart: 'get_3.mp3',
+    cutin: 'free_sound1062.mp3',
+    blackout: 'sakibare_01.wav',
+    push: 'power.mp3',
+    fever: 'announce.mp3'
   };
 
   let currentAudio = null;
@@ -1022,25 +1033,24 @@
     return true;
   }
 
-  // URLパラメータから初期設定読み込み
   const params = new URLSearchParams(window.location.search);
   const state = {
     name: params.get('name') || '大切な友達',
     age: params.get('age') || 'HAPPY BIRTHDAY!',
     message: params.get('msg') || 'お誕生日おめでとう！笑顔あふれる最高の一年になりますように！',
-    reserves: [], // { hot: boolean, hit: boolean }
+    reserves: [],
     isSpinning: false,
     isReach: false,
     isFever: false,
     spinCount: 0,
     shooting: false,
-    forceNextHit: false, // 隠しコマンド用フラグ
+    forceNextHit: false,
     secretTapCount: 0
   };
 
-  // DOM要素
   const cabinet = document.getElementById('cabinet');
   const reels = [document.getElementById('reel0'), document.getElementById('reel1'), document.getElementById('reel2')];
+  const centerReelBox = document.getElementById('reelBox1');
   const resDots = [document.getElementById('res0'), document.getElementById('res1'), document.getElementById('res2'), document.getElementById('res3')];
   const statusTelop = document.getElementById('statusTelop');
   const spinCounter = document.getElementById('spinCounter');
@@ -1062,11 +1072,16 @@
   let specialPhaseActive = false;
   let specialTimers = [];
 
+  function setNormalReachStyle(active) {
+    centerReelBox.classList.toggle('normal-reach-reel', active);
+  }
+
   function clearSpecialTimers() {
     specialTimers.forEach(id => clearTimeout(id));
     specialTimers = [];
     specialPhaseActive = false;
     isBlackoutPhase = false;
+    setNormalReachStyle(false);
     blackoutOverlay.classList.remove('active');
     blackoutPushHint.classList.remove('active');
     cutinOverlay.classList.remove('active');
@@ -1080,7 +1095,6 @@
   }
   applyCustomTexts();
 
-  // 隠しコマンド：上部ロゴ5回タップで次回大当たり確定（ハマり救済用）
   document.getElementById('secretHeader').addEventListener('click', () => {
     state.secretTapCount++;
     if (state.secretTapCount >= 5) {
@@ -1088,13 +1102,11 @@
       state.forceNextHit = true;
       initAudio();
       playKyuin();
-      // 保留ランプを赤く点灯させて確定演出
       resDots.forEach(d => d.className = 'reserve-dot hot');
       statusTelop.innerHTML = '<span class="reach-alert">★ 裏モード発動（次回確定） ★</span>';
     }
   });
 
-  // Web Audio API サウンドエンジン
   let audioCtx = null;
   function initAudio() {
     if (!audioCtx) {
@@ -1117,7 +1129,6 @@
     osc.stop(audioCtx.currentTime + delay + duration);
   }
 
-  // 一発告知「キュイン！キュイン！」音
   function playKyuin() {
     initAudio();
     if (playMp3('fever')) return;
@@ -1136,19 +1147,18 @@
     });
   }
 
-  // ハッピーバースデー・ハイパーファンファーレ
   function playBirthdayFanfare() {
     initAudio();
     if (MP3_FILES.fever) return;
     const notes = [
-      { f: 523.25, d: 0.15, t: 0.0 },  // C5
-      { f: 523.25, d: 0.15, t: 0.18 }, // C5
-      { f: 587.33, d: 0.35, t: 0.36 }, // D5
-      { f: 523.25, d: 0.35, t: 0.74 }, // C5
-      { f: 698.46, d: 0.35, t: 1.12 }, // F5
-      { f: 659.25, d: 0.65, t: 1.50 }, // E5
-      { f: 783.99, d: 0.20, t: 2.25 }, // G5
-      { f: 1046.5, d: 0.80, t: 2.48 }  // C6
+      { f: 523.25, d: 0.15, t: 0.0 },
+      { f: 523.25, d: 0.15, t: 0.18 },
+      { f: 587.33, d: 0.35, t: 0.36 },
+      { f: 523.25, d: 0.35, t: 0.74 },
+      { f: 698.46, d: 0.35, t: 1.12 },
+      { f: 659.25, d: 0.65, t: 1.50 },
+      { f: 783.99, d: 0.20, t: 2.25 },
+      { f: 1046.5, d: 0.80, t: 2.48 }
     ];
     notes.forEach(n => {
       playTone(n.f, 'square', n.d, 0.14, n.t);
@@ -1156,10 +1166,8 @@
     });
   }
 
-  // パチンコ玉＆紙吹雪キャンバス
   const canvas = document.getElementById('ballCanvas');
   const ctx = canvas.getContext('2d');
-  let balls = [];
   let confetti = [];
 
   function resizeCanvas() {
@@ -1184,15 +1192,29 @@
     }
   }
 
-  // ボタン1回押下ごとの単発抽選・回転スタート
+  // ノーマルリーチ中の中リール「行ったり来たり」数字生成
+  function getNormalReachReelNum(targetDigitStr, stepIndex, willHit) {
+    const targetNum = Number(targetDigitStr);
+    const prevNum = targetNum === 1 ? 9 : targetNum - 1;
+    const nextNum = targetNum === 9 ? 1 : targetNum + 1;
+
+    // ターゲットの前後を行ったり来たりするパターン
+    const pattern = [prevNum, targetNum, nextNum, targetNum];
+    let digit = pattern[stepIndex % pattern.length];
+
+    // ハズレ時は終盤でピタッと止まりそうに見せてから隣へ抜ける演出
+    if (!willHit && stepIndex >= 14) {
+      digit = stepIndex % 2 === 0 ? targetNum : nextNum;
+    }
+    return String(digit);
+  }
+
   function spinOnce() {
     if (state.isSpinning || state.isFever) return;
 
-    // 1/399のガチ抽選（隠しコマンド有効時は確定）
     const willHit = state.forceNextHit || (Math.random() < HIT_PROBABILITY);
     if (state.forceNextHit) state.forceNextHit = false;
 
-    // 当たり時は80%で赤ランプ、ハズレ時も約2%でガセ赤ランプ演出
     const isHot = willHit ? (Math.random() < 0.8) : (Math.random() < 0.02);
     resDots.forEach((dot, idx) => {
       dot.className = idx === 0 ? (isHot ? 'reserve-dot hot' : 'reserve-dot active') : 'reserve-dot';
@@ -1201,12 +1223,12 @@
 
     state.isSpinning = true;
     state.isReach = false;
+    setNormalReachStyle(false);
     state.spinCount++;
     spinCounter.textContent = `現在 ${state.spinCount} 回転`;
     cabinet.classList.remove('reach');
     pushBtn.classList.remove('chance');
 
-    // ハズレ時の図柄生成（約15%でリーチ・テンパイ発生）
     const n1 = Math.floor(Math.random() * 9) + 1;
     const n3 = Math.random() < 0.15 ? n1 : ((n1 % 9) + 1);
     let n2 = Math.floor(Math.random() * 9) + 1;
@@ -1215,41 +1237,47 @@
     const targetNums = willHit ? ['7', '7', '7'] : [String(n1), String(n2), String(n3)];
     const isTenpai = targetNums[0] === targetNums[2];
 
-    // 演出を長めに引き伸ばし（通常約4.2秒、リーチ時は約9.5秒）
     const totalTicks = isTenpai ? 118 : 52;
-    let chanceTriggered = false;
 
     statusTelop.innerHTML = '海苔チャージ中…抽選スタート！';
     let ticks = 0;
+    let normalReachStep = 0;
+
     const spinTimer = setInterval(() => {
       ticks++;
 
-      // 1桁目（左リール）停止は少し引っ張って22tick目
       if (ticks < 22) {
         reels[0].textContent = Math.floor(Math.random() * 9) + 1;
       } else {
         reels[0].textContent = targetNums[0];
       }
 
-      // 3桁目（右リール）停止は40tick目
       if (ticks < 40) {
         reels[2].textContent = Math.floor(Math.random() * 9) + 1;
       } else {
         reels[2].textContent = targetNums[2];
       }
 
-      // 2桁目（中リール）は最後まで回転
+      // 2桁目（中リール）の制御：リーチ中は「行ったり来たり」のスロー演出
       if (ticks < totalTicks) {
-        reels[1].textContent = Math.floor(Math.random() * 9) + 1;
+        if (isTenpai && ticks >= 46) {
+          setNormalReachStyle(true);
+          if (ticks % 3 === 0) {
+            reels[1].textContent = getNormalReachReelNum(targetNums[0], normalReachStep, willHit);
+            playTone(normalReachStep % 2 === 0 ? 640 : 720, 'sine', 0.06, 0.07);
+            normalReachStep++;
+          }
+        } else {
+          reels[1].textContent = Math.floor(Math.random() * 9) + 1;
+        }
       }
 
-      // 序盤のドキドキステップ演出
       if (ticks === 12) {
         playTone(523.25, 'triangle', 0.12, 0.12);
         statusTelop.innerHTML = 'パリッと鳴るか…！？';
       }
 
-      // 左右テンパイ（リーチ発生）
+      // 左右テンパイ（ノーマルリーチ突入）
       if (ticks === 40 && isTenpai) {
         if (!playMp3('reachStart')) {
           playTone(587.33, 'sawtooth', 0.35, 0.16);
@@ -1257,25 +1285,32 @@
         }
         state.isReach = true;
         cabinet.classList.add('reach');
-        statusTelop.innerHTML = '<span class="reach-alert">★ 誕生祭リーチ発生！海苔が揺れる…！ ★</span>';
+        statusTelop.innerHTML =
+          '<span class="reach-alert">★ ノーマルリーチ発生！ ★</span>' +
+          '<span class="normal-reach-sub">中リールが行ったり来たり…止まるか！？</span>';
       }
 
-      // リーチ中盤の段階的煽り
+      // ノーマルリーチ中盤の煽り
       if (ticks === 66 && isTenpai) {
         playTone(698.46, 'triangle', 0.2, 0.14);
-        statusTelop.innerHTML = '<span class="reach-alert">★★★ 激熱！中リール減速中…！ ★★★</span>';
+        statusTelop.innerHTML =
+          '<span class="reach-alert">★ ノーマルリーチ継続中！ ★</span>' +
+          '<span class="normal-reach-sub">「' + targetNums[0] + '」の前後をスロー往復…！</span>';
       }
 
-      // リーチ終盤の煽り（暗転前のPUSH演出はなし）
+      // ノーマルリーチ終盤の煽り
       if (ticks === 76 && isTenpai) {
         playTone(783.99, 'triangle', 0.18, 0.13);
-        statusTelop.innerHTML = '<span class="reach-alert">海苔が激しく震えている……！</span>';
+        statusTelop.innerHTML =
+          '<span class="reach-alert">海苔が激しく震えている……！</span>' +
+          '<span class="normal-reach-sub">このまま止まるか、発展するか…！？</span>';
       }
 
-      // 終盤（88tick目）：当たり時は省略せず必ず突入、ハズレリーチ時は40%でランダム発生
+      // 終盤（88tick目）：カットイン＆暗転突入判定
       const shouldSpecial = (willHit) || (isTenpai && Math.random() < 0.4);
       if (ticks === 88 && shouldSpecial && !specialPhaseActive) {
         clearInterval(spinTimer);
+        setNormalReachStyle(false);
         specialPhaseActive = true;
         statusTelop.innerHTML = '<span class="reach-alert">バースデーカットイン〜ほんまあつい</span>';
 
@@ -1285,7 +1320,6 @@
           playTone(587.33, 'sawtooth', 0.25, 0.15);
         }
 
-        // 1) 顔写真カットイン（約2.6秒間表示）
         cutinBanner.textContent = willHit ? 'HYPER BIRTHDAY CUT-IN' : 'CHANCE CUT-IN';
         cutinSub.textContent = willHit ? '超激熱！成人FEVERの予感……！' : '祈れ！';
         if (cutinPhoto.complete && cutinPhoto.naturalWidth > 0) {
@@ -1297,7 +1331,6 @@
           playTone(1046.5, 'triangle', 0.4, 0.14, 0.15);
         }
 
-        // 2) カットイン終了後、画面暗転＆PUSHボタン待機（約2.8秒間暗転）
         const t1 = setTimeout(() => {
           cutinOverlay.classList.remove('active');
           isBlackoutPhase = true;
@@ -1312,7 +1345,6 @@
           }
         }, 2600);
 
-        // 3) 暗転明けで中リール停止＆結果判定（さらに約2.8秒の暗転後）
         const t2 = setTimeout(() => {
           blackoutOverlay.classList.remove('active');
           specialPhaseActive = false;
@@ -1333,9 +1365,10 @@
         return;
       }
 
-      // 非カットイン時の停止判定
+      // ノーマルリーチ完走（カットイン・暗転へ進まなかった場合）
       if (ticks >= totalTicks) {
         clearInterval(spinTimer);
+        setNormalReachStyle(false);
         reels[1].textContent = targetNums[1];
         pushBtn.classList.remove('chance');
         resDots.forEach(dot => dot.className = 'reserve-dot');
@@ -1345,7 +1378,9 @@
         } else {
           state.isSpinning = false;
           cabinet.classList.remove('reach');
-          statusTelop.textContent = isTenpai ? '今度は…！' : 'ハズレ！もう1回PUSHで抽選！';
+          statusTelop.textContent = isTenpai
+            ? `ノーマルリーチハズレ（${targetNums[0]}→${targetNums[1]}）…次へ！`
+            : 'ハズレ！もう1回PUSHで抽選！';
         }
       }
     }, 80);
@@ -1377,12 +1412,10 @@
     }, 1200);
   }
 
-  // PUSHボタン操作（1回押すごとに1回抽選／リーチ中の激熱演出）
   function handlePushAction() {
     initAudio();
     if (!playMp3('push')) playTone(440, 'square', 0.08, 0.15);
 
-    // オーバーレイが残留している場合の安全解除
     if (!state.isSpinning && !state.isFever) {
       clearSpecialTimers();
       cabinet.classList.remove('reach');
@@ -1398,12 +1431,10 @@
     }
 
     if (state.isSpinning) {
-      // 暗転中やカットイン中にPUSHを押したときの演出
       if (isBlackoutPhase) {
         if (state.currentWillHit) {
           triggerFever();
         } else {
-          // ハズレ暗転中もPUSHで手応え＆光フラッシュ演出
           cabinet.classList.add('shaking');
           setTimeout(() => cabinet.classList.remove('shaking'), 250);
           playTone(880, 'triangle', 0.12, 0.15);
@@ -1420,9 +1451,9 @@
 
   pushBtn.addEventListener('click', handlePushAction);
 
-  // FEVER後のリセットボタン
   resetBtn.addEventListener('click', () => {
     initAudio();
+    clearSpecialTimers();
     state.isFever = false;
     state.spinCount = 0;
     spinCounter.textContent = '現在 0 回転';
@@ -1431,7 +1462,6 @@
     statusTelop.textContent = '再スタート！PUSHボタンで抽選！';
   });
 
-  // アニメーションループ（紙吹雪）
   function loop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -1457,7 +1487,6 @@
   }
   loop();
 
-  // 設定モーダル制御
   const modal = document.getElementById('settingsModal');
   const inputName = document.getElementById('inputName');
   const inputAge = document.getElementById('inputAge');
