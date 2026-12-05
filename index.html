@@ -1131,8 +1131,8 @@
 
   // ★期待値ごとのデフォルト顔写真ファイル名（同じフォルダに置くと自動読込、無ければ friend.jpg に自動フォールバック）
   const PHOTO_FILES = {
-    low: 'friend_low.jpg',     // 期待度：低〜中（青枠）
-    hot: 'friend_hot.jpg',     // 期待度：激熱（赤・金枠）
+    low: ['friend_low1.jpg','friend_low2.jpg'],     // 期待度：低〜中（青枠）
+    hot: ['friend_hot1.jpg','friend_hot2.jpg'] ,    // 期待度：激熱（赤・金枠）
     rainbow: 'friend.jpg'      // 期待度：超激熱・大当たり濃厚＆FEVER画面（虹枠）
   };
 
@@ -1209,14 +1209,12 @@
   let specialTimers = [];
 
   // 期待値別カットインの演出設定
+// 期待値別カットインの演出設定（同じ期待値で複数枚からランダム表示）
   function showExpectationCutin(willHit) {
-    // 期待値ティアを決定（'low' | 'hot' | 'rainbow'）
     let tier = 'low';
     if (willHit) {
-      // 当たり時：45%で虹（超激熱）、55%で赤・金（激熱）
       tier = Math.random() < 0.45 ? 'rainbow' : 'hot';
     } else {
-      // ハズレ時：75%で青（チャンス）、25%で赤・金（激熱ガセ）
       tier = Math.random() < 0.75 ? 'low' : 'hot';
     }
 
@@ -1241,18 +1239,30 @@
       cutinSub.textContent = '祈れ！押し切れ……！';
     }
 
-    // ティアに対応した顔写真をセット（画像が無い場合は rainbow(friend.jpg) へフォールバック）
-    const primarySrc = state.photos[tier] || state.photos.rainbow;
+    const rawList = state.photos[tier];
+    const candidates = Array.isArray(rawList) ? rawList.filter(Boolean) : [rawList].filter(Boolean);
+    const fallbackSrc = 'friend.jpg';
+
+    const pickedSrc = candidates.length > 0
+      ? candidates[Math.floor(Math.random() * candidates.length)]
+      : fallbackSrc;
+
+    // 読み込みエラー時は同じ期待値の別候補 → friend.jpg の順でフォールバック
+    const remainingFallbacks = [
+      ...candidates.filter(src => src !== pickedSrc),
+      fallbackSrc
+    ];
+
     cutinPhotoRing.style.display = 'block';
     cutinPhoto.onerror = () => {
-      if (cutinPhoto.src.indexOf(state.photos.rainbow) === -1 && state.photos.rainbow) {
-        cutinPhoto.onerror = () => { cutinPhotoRing.style.display = 'none'; };
-        cutinPhoto.src = state.photos.rainbow;
+      const nextFallback = remainingFallbacks.shift();
+      if (nextFallback && cutinPhoto.src.indexOf(nextFallback) === -1) {
+        cutinPhoto.src = nextFallback;
       } else {
         cutinPhotoRing.style.display = 'none';
       }
     };
-    cutinPhoto.src = primarySrc;
+    cutinPhoto.src = pickedSrc;
 
     cutinOverlay.classList.add('active');
     if (!playMp3('cutin')) {
