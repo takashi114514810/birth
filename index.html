@@ -1264,7 +1264,7 @@
       <div class="freeze-flash-layer"></div>
       <div class="freeze-telop-box" id="freezeTelopBox">
         <div class="freeze-badge">MECHA CRASH // SYSTEM FREEZE</div>
-        <div class="freeze-main-text" id="freezeMainText"></div>
+        <div class="freeze-main-text" id="freezeMainText">極限海苔降臨フリーズ</div>
         <div class="freeze-sub-text" id="freezeSubText">時が止まった……祝いの刻、到来！！</div>
       </div>
 
@@ -1325,7 +1325,7 @@
       <div class="cutin-stars" id="cutinStars">★★☆☆☆</div>
       <div class="cutin-banner" id="cutinBanner">CHANCE CUT-IN</div>
       <div class="cutin-photo-frame" id="cutinPhotoFrame">
-        <img src="friend.jpg" alt="主役カットイン" class="cutin-photo" id="cutinPhoto">
+        <img src="" alt="主役カットイン" class="cutin-photo" id="cutinPhoto">
       </div>
       <div class="cutin-name" id="cutinName">大切な友達</div>
       <div class="cutin-sub" id="cutinSub">海苔が割れるか…！？</div>
@@ -1566,18 +1566,42 @@
       fallbackSrc
     ];
 
+    let shown = false;
+    const revealCutin = () => {
+      if (shown) return;
+      shown = true;
+      cutinOverlay.classList.add('active');
+    };
+
     cutinPhotoFrame.style.display = 'block';
+    cutinPhoto.onload = () => {
+      if (typeof cutinPhoto.decode === 'function') {
+        cutinPhoto.decode().then(revealCutin).catch(revealCutin);
+      } else {
+        revealCutin();
+      }
+    };
     cutinPhoto.onerror = () => {
       const nextFallback = remainingFallbacks.shift();
-      if (nextFallback && cutinPhoto.src.indexOf(nextFallback) === -1) {
+      if (nextFallback && !cutinPhoto.src.endsWith(nextFallback)) {
         cutinPhoto.src = nextFallback;
       } else {
         cutinPhotoFrame.style.display = 'none';
+        revealCutin();
       }
     };
-    cutinPhoto.src = pickedSrc;
 
-    cutinOverlay.classList.add('active');
+    cutinPhoto.src = pickedSrc;
+    if (cutinPhoto.complete && cutinPhoto.naturalWidth > 0) {
+      if (typeof cutinPhoto.decode === 'function') {
+        cutinPhoto.decode().then(revealCutin).catch(revealCutin);
+      } else {
+        revealCutin();
+      }
+    }
+    const revealTimer = setTimeout(revealCutin, 120);
+    specialTimers.push(revealTimer);
+
     if (!playMp3('cutin')) {
       if (tier === 'rainbow') {
         playTone(880, 'sawtooth', 0.25, 0.16);
@@ -1630,6 +1654,9 @@
     blackoutOverlay.classList.remove('active');
     blackoutPushHint.classList.remove('active');
     cutinOverlay.classList.remove('active');
+    cutinPhoto.onload = null;
+    cutinPhoto.onerror = null;
+    cutinPhoto.removeAttribute('src');
     cabinet.classList.remove('mecha-freeze', 'heavy-drop-shake');
     pushBtn.classList.remove('frozen');
   }
