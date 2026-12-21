@@ -247,7 +247,6 @@
     animation: pulseText 0.35s infinite alternate;
   }
 
-  /* ★四角い全面カットイン演出オーバーレイ */
   .cutin-overlay {
     position: absolute;
     inset: 0;
@@ -289,7 +288,6 @@
     margin-bottom: 8px;
   }
 
-  /* 四角い全面フォトフレーム */
   .cutin-photo-frame {
     position: relative;
     width: 100%;
@@ -313,7 +311,6 @@
     display: block;
   }
 
-  /* 期待値：弱〜中（青・シアン） */
   .cutin-overlay.tier-low {
     background: radial-gradient(circle at center, rgba(0, 140, 255, 0.24), rgba(2, 6, 16, 0.96));
   }
@@ -329,7 +326,6 @@
     box-shadow: 0 0 24px rgba(0, 229, 255, 0.85);
   }
 
-  /* 期待値：激熱（赤・金） */
   .cutin-overlay.tier-hot {
     background: radial-gradient(circle at center, rgba(255, 23, 68, 0.35), rgba(16, 2, 6, 0.96));
   }
@@ -349,7 +345,6 @@
     animation: rainbowFlow 0.9s linear infinite, cutinRectPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* 期待値：超激熱・大当たり濃厚（レインボー） */
   .cutin-overlay.tier-rainbow {
     background: radial-gradient(circle at center, rgba(255, 215, 0, 0.32), rgba(14, 2, 24, 0.95));
   }
@@ -946,6 +941,45 @@
     margin-bottom: 6px;
   }
 
+  .test-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .test-btn {
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    border: 1px solid #666;
+    background: #232632;
+  }
+
+  .test-btn.fever {
+    border-color: #ffe600;
+    background: #3a1c28;
+  }
+
+  .test-btn.freeze {
+    border-color: #ff5277;
+    background: #2b1424;
+  }
+
+  .test-btn.cutin {
+    border-color: #00f3ff;
+    background: #10253a;
+  }
+
+  .test-btn.next-hit {
+    border-color: #d4af37;
+    background: #2a2412;
+    color: #fff3b0;
+  }
+
   .modal-actions {
     display: flex;
     gap: 8px;
@@ -1081,7 +1115,6 @@
       <div class="board-bg-grid"></div>
       <canvas id="ballCanvas"></canvas>
 
-      <!-- 上部変形「海苔」役物 -->
       <div class="mecha-unit">
         <svg class="mecha-svg" viewBox="0 0 260 120">
           <defs>
@@ -1124,14 +1157,13 @@
         </svg>
       </div>
 
-      <!-- 役物落下フリーズ演出用レイヤー -->
       <div class="freeze-flash-layer"></div>
       <div class="freeze-telop-box" id="freezeTelopBox">
         <div class="freeze-badge">MECHA CRASH // SYSTEM FREEZE</div>
         <div class="freeze-main-text" id="freezeMainText">極限海苔降臨フリーズ</div>
         <div class="freeze-sub-text" id="freezeSubText">時が止まった……祝いの刻、到来！！</div>
       </div>
-      <!-- メイン液晶 -->
+
       <div class="lcd-screen">
         <div class="target-banner" id="targetBanner">祝！誕生日特別仕様（1/399）</div>
         <div class="spin-counter" id="spinCounter">現在 0 回転</div>
@@ -1166,7 +1198,6 @@
         </div>
       </div>
 
-      <!-- 保留ランプ -->
       <div class="reserve-bar">
         <span style="font-size:10px; color:#aaa; font-weight:900;">保留</span>
         <div class="reserve-dot" id="res0"></div>
@@ -1177,13 +1208,11 @@
 
     </div>
 
-    <!-- 暗転演出オーバーレイ -->
     <div class="blackout-overlay" id="blackoutOverlay">
       <div class="blackout-text" id="blackoutText">……静寂の暗転……</div>
       <div class="blackout-push-hint" id="blackoutPushHint">暗転中チャンス！PUSHを押せ！！</div>
     </div>
 
-    <!-- ★期待値別 四角い全面顔写真カットイン演出オーバーレイ -->
     <div class="cutin-overlay" id="cutinOverlay">
       <div class="cutin-stars" id="cutinStars">★★☆☆☆</div>
       <div class="cutin-banner" id="cutinBanner">CHANCE CUT-IN</div>
@@ -1194,7 +1223,6 @@
       <div class="cutin-sub" id="cutinSub">海苔が割れるか…！？</div>
     </div>
 
-    <!-- 下部操作デッキ -->
     <div class="control-deck">
       <button class="side-btn" id="openSettingsBtn">主役設定<br>＆共有</button>
 
@@ -1207,7 +1235,6 @@
   </div>
 </div>
 
-<!-- カスタマイズ設定モーダル -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal-card">
     <h2>誕生日台カスタマイズ</h2>
@@ -1240,6 +1267,16 @@
       </div>
     </div>
 
+    <div class="photo-tier-box" id="testPlayBox">
+      <div class="photo-tier-title">テストプレイモード</div>
+      <div class="test-grid">
+        <button type="button" class="test-btn fever" id="testFeverBtn">即FEVER</button>
+        <button type="button" class="test-btn freeze" id="testFreezeBtn">海苔フリーズ</button>
+        <button type="button" class="test-btn cutin" id="testCutinBtn">カットイン確認</button>
+        <button type="button" class="test-btn next-hit" id="testNextHitBtn">次回確定ON</button>
+      </div>
+    </div>
+
     <div class="modal-actions">
       <button class="btn-share" id="copyUrlBtn">専用URLをコピー</button>
       <button class="btn-save" id="saveSettingsBtn">決定して戻る</button>
@@ -1251,7 +1288,6 @@
 (() => {
   const HIT_PROBABILITY = 1 / 399;
 
-  // ★期待値ごとの顔写真リスト（同じ期待値で複数枚使いたい場合は配列に追加）
   const PHOTO_FILES = {
     low: ['friend_low.jpg', 'friend_low2.jpg'],
     hot: ['friend_hot.jpg', 'friend_hot2.jpg'],
@@ -1890,11 +1926,56 @@
   const inputAge = document.getElementById('inputAge');
   const inputMsg = document.getElementById('inputMsg');
 
+  const closeModalAndInit = () => {
+    modal.classList.remove('open');
+    initAudio();
+  };
+
   document.getElementById('openSettingsBtn').addEventListener('click', () => {
     inputName.value = state.name;
     inputAge.value = state.age;
     inputMsg.value = state.message;
     modal.classList.add('open');
+  });
+
+  document.getElementById('testNextHitBtn').addEventListener('click', () => {
+    state.forceNextHit = true;
+    closeModalAndInit();
+    resDots.forEach(d => d.className = 'reserve-dot hot');
+    statusTelop.innerHTML = '<span class="reach-alert">★ テスト：次回確定ON ★</span>';
+  });
+
+  document.getElementById('testFeverBtn').addEventListener('click', () => {
+    closeModalAndInit();
+    triggerFever();
+  });
+
+  document.getElementById('testFreezeBtn').addEventListener('click', () => {
+    closeModalAndInit();
+    clearInterval(state.currentSpinTimer);
+    clearSpecialTimers();
+    state.isFever = false;
+    state.isSpinning = true;
+    cabinet.classList.remove('fever');
+    cabinet.classList.add('mecha-freeze', 'heavy-drop-shake');
+    playMp3('freeze');
+    setTimeout(() => {
+      cabinet.classList.remove('heavy-drop-shake');
+    }, 600);
+    setTimeout(() => {
+      cabinet.classList.remove('mecha-freeze');
+      triggerFever();
+    }, 4200);
+  });
+
+  document.getElementById('testCutinBtn').addEventListener('click', () => {
+    closeModalAndInit();
+    clearSpecialTimers();
+    showExpectationCutin(true);
+    const t = setTimeout(() => {
+      cutinOverlay.classList.remove('active');
+    }, 2600);
+    specialTimers.push(t);
   });
 
   function bindPhotoInput(inputId, tierKey, updateFeverPhoto = false) {
