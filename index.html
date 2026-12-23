@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="eFEVER - 宮本列伝｜20歳FEVER 誕生祭">
-  <meta property="og:description" content="1/399の誕生日特別台！成人FEVERで未来をつかめ">
-  <meta property="og:image" content="https://takashi114514810.github.io/birth/samune.png">
-  <meta name="twitter:card" content="summary_large_image">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" href="data:,">
 <title>eFEVER  - 宮本列伝</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=M+PLUS+1p:wght@700;900&display=swap');
@@ -27,13 +25,13 @@
 
   body {
     margin: 0;
-    padding: 6px;
+    padding: 0;
     background: radial-gradient(circle at center, #1f222e 0%, #090a0d 100%);
     color: #fff;
     font-family: 'M PLUS 1p', sans-serif;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
     min-height: 100dvh;
     overflow-x: hidden;
     touch-action: manipulation;
@@ -53,12 +51,12 @@
   .cabinet {
     position: relative;
     width: 100%;
-    max-width: 412px;
-    min-height: calc(100dvh - 12px);
+    max-width: 500px;
+    min-height: 100dvh;
     height: auto;
     background: linear-gradient(145deg, #23252e, #0f1014);
-    border-radius: 30px 30px 24px 24px;
-    padding: 10px;
+    border-radius: 0;
+    padding: 8px;
     box-shadow:
       0 0 0 3px var(--gold-dark),
       0 0 0 6px #1a1a1a,
@@ -73,8 +71,8 @@
     position: relative;
     flex: 1;
     background: linear-gradient(180deg, var(--gold-main), var(--gold-dark) 30%, #1c1d24 50%, var(--gold-dark) 75%, var(--gold-main));
-    border-radius: 28px;
-    padding: 10px;
+    border-radius: 24px;
+    padding: 8px;
     display: flex;
     flex-direction: column;
     box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
@@ -87,7 +85,7 @@
     left: 4px;
     right: 4px;
     bottom: 65px;
-    border-radius: 24px;
+    border-radius: 20px;
     border: 6px solid transparent;
     background: linear-gradient(90deg, #ff0055, #ffcc00, #00ff88, #00ccff, #aa00ff, #ff0055) border-box;
     background-size: 300% 300%;
@@ -116,11 +114,11 @@
   .top-header {
     text-align: center;
     font-family: 'Black Ops One', sans-serif;
-    font-size: 11px;
-    letter-spacing: 3px;
+    font-size: clamp(12px, 3.3vw, 15px);
+    letter-spacing: 2.5px;
     color: var(--gold-light);
     text-shadow: 0 1px 3px #000;
-    padding: 4px 0 6px;
+    padding: 5px 0 7px;
     z-index: 15;
     cursor: pointer;
   }
@@ -129,7 +127,7 @@
     position: relative;
     flex: 1;
     background: radial-gradient(circle at 50% 45%, #162238 0%, #070a12 85%);
-    border-radius: 20px;
+    border-radius: 18px;
     border: 3px solid var(--gold-main);
     overflow: hidden;
     display: flex;
@@ -159,7 +157,7 @@
   .mecha-unit {
     position: relative;
     width: 100%;
-    height: 104px;
+    height: 112px;
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -169,8 +167,8 @@
   }
 
   .mecha-svg {
-    width: 224px;
-    height: 98px;
+    width: min(260px, 68vw);
+    height: auto;
     filter: drop-shadow(0 6px 10px rgba(0,0,0,0.85));
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
@@ -214,7 +212,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 16px;
+    padding: 18px;
     transition: opacity 0.25s ease;
   }
   .blackout-overlay.active {
@@ -222,7 +220,7 @@
     pointer-events: none;
   }
   .blackout-text {
-    font-size: 16px;
+    font-size: clamp(18px, 4.8vw, 23px);
     font-weight: 900;
     color: #fff3b0;
     letter-spacing: 1.5px;
@@ -243,7 +241,7 @@
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 10px 8px;
+    padding: 12px 10px;
     transition: opacity 0.2s ease;
   }
   .cutin-overlay.active {
@@ -252,20 +250,20 @@
   }
 
   .cutin-stars {
-    font-size: 13px;
+    font-size: clamp(14px, 3.8vw, 17px);
     font-weight: 900;
     letter-spacing: 2px;
     color: #ffe600;
     text-shadow: 0 0 10px #ff6a00, 0 2px 4px #000;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
 
   .cutin-banner {
     background: linear-gradient(90deg, #ff0055, #ff9900, #ffe600);
     color: #111;
-    font-size: 12px;
+    font-size: clamp(13px, 3.5vw, 15px);
     font-weight: 900;
-    padding: 3px 14px;
+    padding: 4px 16px;
     border-radius: 4px;
     letter-spacing: 1.2px;
     box-shadow: 0 0 14px rgba(255, 230, 0, 0.9);
@@ -275,7 +273,7 @@
   .cutin-photo-frame {
     position: relative;
     width: 100%;
-    height: 220px;
+    height: clamp(230px, 36dvh, 300px);
     border-radius: 12px;
     padding: 4px;
     background: linear-gradient(90deg, #0077ff, #00f3ff, #0077ff);
@@ -310,7 +308,7 @@
     box-shadow: 0 0 14px rgba(0, 229, 255, 0.85);
   }
   .cutin-overlay.tier-low .cutin-photo-frame {
-    height: 210px;
+    height: clamp(220px, 34dvh, 280px);
     background: linear-gradient(90deg, #0055ff, #00f3ff, #80f9ff, #0055ff);
     background-size: 250% 250%;
     box-shadow: 0 0 24px rgba(0, 229, 255, 0.85);
@@ -327,7 +325,7 @@
     animation: pulseText 0.3s infinite alternate;
   }
   .cutin-overlay.tier-hot .cutin-photo-frame {
-    height: 235px;
+    height: clamp(245px, 38dvh, 320px);
     padding: 5px;
     background: linear-gradient(90deg, #ff0033, #ff9900, #ffe600, #ff0033);
     background-size: 300% 300%;
@@ -346,7 +344,7 @@
     animation: rainbowText 0.8s linear infinite, pulseText 0.25s infinite alternate;
   }
   .cutin-overlay.tier-rainbow .cutin-photo-frame {
-    height: 255px;
+    height: clamp(265px, 42dvh, 350px);
     padding: 6px;
     background: linear-gradient(90deg, #ff0055, #ffe600, #00ff88, #00f3ff, #aa00ff, #ff0055);
     background-size: 300% 300%;
@@ -361,15 +359,15 @@
   }
 
   .cutin-name {
-    margin-top: 9px;
-    font-size: 18px;
+    margin-top: 10px;
+    font-size: clamp(20px, 5.2vw, 24px);
     font-weight: 900;
     color: #fff;
     text-shadow: 0 2px 6px #000, 0 0 14px #ffae00;
   }
   .cutin-sub {
-    margin-top: 3px;
-    font-size: 13px;
+    margin-top: 4px;
+    font-size: clamp(14px, 3.8vw, 17px);
     font-weight: 900;
     color: #fff3b0;
     text-shadow: 0 2px 6px #000;
@@ -377,16 +375,16 @@
 
   .lcd-screen {
     position: relative;
-    margin: -10px 14px 8px;
+    margin: -8px 10px 8px;
     flex: 1;
     background: linear-gradient(180deg, rgba(10, 18, 36, 0.92), rgba(5, 8, 18, 0.96));
-    border: 2px solid rgba(0, 243, 255, 0.4);
+    border: 2px solid rgba(0, 243, 255, 0.45);
     border-radius: 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    padding: 8px;
+    padding: 10px 8px;
     z-index: 5;
     overflow: hidden;
     box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
@@ -404,18 +402,18 @@
     border-top: 1px solid rgba(212, 175, 55, 0.5);
     border-bottom: 1px solid rgba(212, 175, 55, 0.5);
     text-align: center;
-    padding: 3px 0;
-    font-size: 12px;
+    padding: 5px 0;
+    font-size: clamp(13px, 3.5vw, 15px);
     font-weight: 900;
     color: var(--gold-light);
     letter-spacing: 0.5px;
   }
 
   .spin-counter {
-    font-size: 11px;
+    font-size: clamp(12px, 3.3vw, 14px);
     color: var(--neon-cyan);
     font-weight: 900;
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   .reels-wrapper {
@@ -428,11 +426,11 @@
   }
 
   .reel-box {
-    width: 31%;
-    height: 96px;
+    width: 32%;
+    height: clamp(108px, 23vw, 134px);
     background: linear-gradient(180deg, #090c14 0%, #18233c 50%, #090c14 100%);
     border: 2px solid var(--gold-main);
-    border-radius: 10px;
+    border-radius: 12px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -456,10 +454,10 @@
 
   .reel-ghost {
     font-family: 'Black Ops One', sans-serif;
-    font-size: 20px;
+    font-size: 22px;
     line-height: 0.9;
     color: rgba(255, 215, 0, 0.35);
-    height: 16px;
+    height: 18px;
     display: none;
     pointer-events: none;
   }
@@ -495,7 +493,7 @@
 
   .reel-num {
     font-family: 'Black Ops One', sans-serif;
-    font-size: 46px;
+    font-size: clamp(50px, 14vw, 68px);
     line-height: 1;
     background: linear-gradient(180deg, #ffffff 10%, #ffd700 55%, #ff6a00 95%);
     -webkit-background-clip: text;
@@ -510,33 +508,33 @@
   }
 
   .reel-sub {
-    font-size: 10px;
+    font-size: clamp(10px, 2.8vw, 12px);
     font-weight: 900;
     color: var(--neon-cyan);
     letter-spacing: 1px;
-    margin-top: 2px;
+    margin-top: 3px;
   }
 
   .status-telop {
     width: 100%;
     text-align: center;
-    font-size: 13px;
+    font-size: clamp(14px, 4vw, 18px);
     font-weight: 900;
-    min-height: 22px;
+    min-height: 28px;
     color: #fff;
     text-shadow: 0 0 8px var(--neon-cyan);
   }
 
   .reach-alert {
     color: #ff2a85;
-    font-size: 17px;
+    font-size: clamp(18px, 5vw, 23px);
     text-shadow: 0 0 10px #ff0055, 0 0 20px #fff;
     animation: pulseText 0.4s infinite alternate;
   }
 
   .normal-reach-sub {
     display: block;
-    font-size: 11px;
+    font-size: clamp(12px, 3.4vw, 14px);
     color: #fff3b0;
     text-shadow: 0 0 8px rgba(255, 174, 0, 0.8);
     margin-top: 2px;
@@ -556,7 +554,7 @@
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 6px;
+    padding: 8px;
     z-index: 9;
     animation: fadeIn 0.25s ease-out;
   }
@@ -573,20 +571,20 @@
   .fever-badge {
     background: linear-gradient(90deg, #ff0055, #ff9900);
     color: #fff;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 900;
-    padding: 2px 10px;
+    padding: 3px 12px;
     border-radius: 20px;
     letter-spacing: 1.5px;
     box-shadow: 0 0 10px #ff0055;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
 
   .friend-photo-wrap {
     position: relative;
-    width: 150px;
-    height: 150px;
-    margin: 2px auto;
+    width: clamp(150px, 42vw, 196px);
+    height: clamp(150px, 42vw, 196px);
+    margin: 4px auto;
     border-radius: 50%;
     padding: 4px;
     background: linear-gradient(45deg, #ff0055, #ffe600, #00f3ff, #ff0055);
@@ -613,9 +611,9 @@
 
   .rainbow-3000 {
     font-family: 'Black Ops One', sans-serif;
-    font-size: 28px;
+    font-size: clamp(30px, 8.5vw, 40px);
     line-height: 0.95;
-    margin-top: 2px;
+    margin-top: 4px;
     background: linear-gradient(90deg, #ff2400, #e8b71d, #1de840, #1ddde8, #dd00f3, #ff2400);
     background-size: 200% auto;
     -webkit-background-clip: text;
@@ -635,40 +633,40 @@
   }
 
   .bday-title {
-    font-size: 15px;
+    font-size: clamp(17px, 4.6vw, 22px);
     font-weight: 900;
     color: #fff;
     text-shadow: 0 2px 4px #000, 0 0 12px #ffae00;
-    margin-top: 1px;
+    margin-top: 2px;
   }
 
   .bday-msg {
-    font-size: 11px;
+    font-size: clamp(12px, 3.4vw, 15px);
     font-weight: 700;
     color: #fff3b0;
     background: rgba(0, 0, 0, 0.72);
     border: 1px solid var(--gold-main);
     border-radius: 8px;
-    padding: 4px 8px;
-    margin-top: 3px;
+    padding: 6px 10px;
+    margin-top: 4px;
     max-width: 96%;
-    line-height: 1.3;
+    line-height: 1.35;
   }
 
   .reserve-bar {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 10px;
-    padding: 6px 0 8px;
+    gap: 12px;
+    padding: 8px 0 10px;
     background: rgba(0, 0, 0, 0.65);
     border-top: 1px solid rgba(212, 175, 55, 0.4);
     z-index: 7;
   }
 
   .reserve-dot {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     background: #222;
     border: 1.5px solid #555;
@@ -689,7 +687,7 @@
 
   .control-deck {
     position: relative;
-    height: 112px;
+    height: 128px;
     background: linear-gradient(180deg, #1b1d26 0%, #0d0e12 100%);
     border-radius: 0 0 18px 18px;
     margin-top: 6px;
@@ -702,81 +700,22 @@
     touch-action: manipulation;
   }
 
-  .push-btn-base {
-    width: 102px;
-    height: 102px;
-  }
-
-  .push-btn {
-    width: 82px;
-    height: 82px;
-    font-size: 20px;
-    touch-action: manipulation;
-  }
-
-  .side-btn, .auto-btn, .reset-btn {
-    padding: 7px 8px;
-    font-size: 10px;
-    touch-action: manipulation;
-  }
-
-  @media (max-width: 375px) {
-    .cabinet {
-      border-radius: 24px 24px 20px 20px;
-      padding: 8px;
-    }
-    .mecha-svg {
-      width: 196px;
-      height: 86px;
-    }
-    .reel-box {
-      height: 86px;
-    }
-    .reel-num {
-      font-size: 40px;
-    }
-    .cutin-overlay.tier-low .cutin-photo-frame {
-      height: 185px;
-    }
-    .cutin-overlay.tier-hot .cutin-photo-frame {
-      height: 205px;
-    }
-    .cutin-overlay.tier-rainbow .cutin-photo-frame {
-      height: 225px;
-    }
-    .friend-photo-wrap {
-      width: 128px;
-      height: 128px;
-    }
-    .control-deck {
-      height: 104px;
-    }
-    .push-btn-base {
-      width: 94px;
-      height: 94px;
-    }
-    .push-btn {
-      width: 76px;
-      height: 76px;
-      font-size: 18px;
-    }
-  }
-
   .side-btn {
     position: absolute;
-    left: 12px;
+    left: 10px;
     background: linear-gradient(180deg, #333745, #1a1c24);
     border: 1.5px solid var(--gold-main);
     color: var(--gold-light);
     font-family: 'M PLUS 1p', sans-serif;
-    font-size: 10px;
+    font-size: clamp(11px, 3vw, 13px);
     font-weight: 900;
-    padding: 7px 8px;
-    border-radius: 10px;
+    padding: 10px 10px;
+    border-radius: 12px;
     cursor: pointer;
     box-shadow: 0 4px 0 #000;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.25;
+    touch-action: manipulation;
   }
   .side-btn:active {
     transform: translateY(2px);
@@ -785,19 +724,20 @@
 
   .auto-btn {
     position: absolute;
-    left: 82px;
+    left: 90px;
     background: linear-gradient(180deg, #1b2c3a, #0e161e);
     border: 1.5px solid var(--neon-cyan);
     color: #c2fbff;
     font-family: 'M PLUS 1p', sans-serif;
-    font-size: 10px;
+    font-size: clamp(11px, 3vw, 13px);
     font-weight: 900;
-    padding: 7px 8px;
-    border-radius: 10px;
+    padding: 10px 11px;
+    border-radius: 12px;
     cursor: pointer;
     box-shadow: 0 4px 0 #000;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.25;
+    touch-action: manipulation;
   }
   .auto-btn.active {
     background: linear-gradient(180deg, #ff0055, #990033);
@@ -812,20 +752,21 @@
 
   .reset-btn {
     position: absolute;
-    right: 16px;
+    right: 12px;
     background: linear-gradient(180deg, #3a2328, #1f1014);
     border: 1.5px solid #ff5277;
     color: #ffd6e0;
     font-family: 'M PLUS 1p', sans-serif;
-    font-size: 11px;
+    font-size: clamp(11px, 3vw, 13px);
     font-weight: 900;
-    padding: 8px 10px;
-    border-radius: 10px;
+    padding: 10px 11px;
+    border-radius: 12px;
     cursor: pointer;
     box-shadow: 0 4px 0 #000;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.25;
     display: none;
+    touch-action: manipulation;
   }
   .cabinet.fever .reset-btn {
     display: block;
@@ -836,8 +777,8 @@
   }
 
   .push-btn-base {
-    width: 112px;
-    height: 112px;
+    width: 122px;
+    height: 122px;
     border-radius: 50%;
     background: radial-gradient(circle, #444, #111);
     border: 4px solid var(--gold-main);
@@ -845,17 +786,18 @@
     justify-content: center;
     align-items: center;
     box-shadow: 0 8px 18px rgba(0, 0, 0, 0.9);
+    touch-action: manipulation;
   }
 
   .push-btn {
-    width: 90px;
-    height: 90px;
+    width: 100px;
+    height: 100px;
     border-radius: 50%;
     border: none;
     background: radial-gradient(circle at 35% 30%, #80f9ff 0%, #0088ff 55%, #003380 100%);
     color: #fff;
     font-family: 'Black Ops One', sans-serif;
-    font-size: 22px;
+    font-size: 24px;
     letter-spacing: 1px;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
     cursor: pointer;
@@ -864,6 +806,7 @@
       0 0 18px rgba(0, 170, 255, 0.7),
       inset 0 3px 8px rgba(255, 255, 255, 0.8);
     transition: transform 0.08s, box-shadow 0.08s;
+    touch-action: manipulation;
   }
 
   .push-btn:active {
@@ -887,6 +830,34 @@
     to { transform: scale(1.07) rotate(2deg); }
   }
 
+  @media (max-width: 380px) {
+    .side-btn {
+      left: 8px;
+      padding: 9px 7px;
+      font-size: 10px;
+    }
+    .auto-btn {
+      left: 74px;
+      padding: 9px 8px;
+      font-size: 10px;
+    }
+    .reset-btn {
+      right: 8px;
+      padding: 9px 8px;
+      font-size: 10px;
+    }
+    .push-btn-base {
+      width: 110px;
+      height: 110px;
+      margin-left: 52px;
+    }
+    .push-btn {
+      width: 90px;
+      height: 90px;
+      font-size: 21px;
+    }
+  }
+
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -906,7 +877,7 @@
     border: 2px solid var(--gold-main);
     border-radius: 16px;
     width: 100%;
-    max-width: 360px;
+    max-width: 380px;
     max-height: 90dvh;
     overflow-y: auto;
     padding: 18px;
@@ -915,7 +886,7 @@
 
   .modal-card h2 {
     margin: 0 0 12px;
-    font-size: 18px;
+    font-size: 19px;
     color: var(--gold-light);
     text-align: center;
   }
@@ -926,7 +897,7 @@
 
   .form-group label {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     color: #ccc;
     margin-bottom: 4px;
     font-weight: 700;
@@ -934,25 +905,25 @@
 
   .form-group input, .form-group textarea {
     width: 100%;
-    padding: 7px 10px;
+    padding: 9px 11px;
     border-radius: 8px;
     border: 1px solid #444;
     background: #0d0e12;
     color: #fff;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .photo-tier-box {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(212, 175, 55, 0.35);
     border-radius: 10px;
-    padding: 8px 10px;
+    padding: 10px;
     margin-bottom: 10px;
   }
 
   .photo-tier-title {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 900;
     color: var(--gold-light);
     margin-bottom: 6px;
@@ -966,9 +937,10 @@
 
   .modal-actions button {
     flex: 1;
-    padding: 10px;
+    padding: 12px;
     border-radius: 8px;
     border: none;
+    font-size: 14px;
     font-weight: 900;
     cursor: pointer;
   }
@@ -1055,9 +1027,9 @@
     background: linear-gradient(90deg, #ff0055, #ffe600, #00f3ff, #ff0055);
     background-size: 200% auto;
     color: #111;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 900;
-    padding: 3px 12px;
+    padding: 4px 14px;
     border-radius: 999px;
     letter-spacing: 1.5px;
     box-shadow: 0 0 18px rgba(255, 255, 255, 0.95);
@@ -1065,7 +1037,7 @@
   }
   .freeze-main-text {
     margin-top: 8px;
-    font-size: 22px;
+    font-size: clamp(22px, 6vw, 28px);
     font-weight: 900;
     color: #fff;
     letter-spacing: 2px;
@@ -1074,7 +1046,7 @@
   }
   .freeze-sub-text {
     margin-top: 4px;
-    font-size: 13px;
+    font-size: clamp(13px, 3.6vw, 16px);
     font-weight: 900;
     color: #fff3b0;
     letter-spacing: 1px;
@@ -1177,7 +1149,7 @@
       </div>
 
       <div class="reserve-bar">
-        <span style="font-size:10px; color:#aaa; font-weight:900;">保留</span>
+        <span style="font-size:11px; color:#aaa; font-weight:900;">保留</span>
         <div class="reserve-dot" id="res0"></div>
         <div class="reserve-dot" id="res1"></div>
         <div class="reserve-dot" id="res2"></div>
