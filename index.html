@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" href="data:,">
 <title>eFEVER  - 宮本列伝</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=M+PLUS+1p:wght@700;900&display=swap');
@@ -1353,7 +1354,9 @@
   function resetAfterBlackoutVideo() {
     afterBlackoutVideo.onended = null;
     afterBlackoutVideo.onerror = null;
+    afterBlackoutVideo.oncanplay = null;
     afterBlackoutVideo.pause();
+    afterBlackoutVideo.muted = false;
     afterBlackoutVideo.style.display = 'none';
     cutinPhoto.style.display = 'block';
   }
@@ -1436,20 +1439,29 @@
     cutinStars.textContent = '★ 確定演出 ★';
     cutinBanner.textContent = 'SPECIAL MOVIE';
     cutinName.textContent = `${state.name} ${state.age}`;
-    cutinSub.textContent = 'この瞬間を見届けろ……！';
+    cutinSub.textContent = '動画を読み込み中……';
 
     cutinPhotoFrame.style.display = 'block';
     cutinPhoto.style.display = 'none';
-    afterBlackoutVideo.src = AFTER_BLACKOUT_VIDEO;
+
+    const cacheBust = `v=${Date.now()}`;
+    const videoUrl = AFTER_BLACKOUT_VIDEO.includes('?')
+      ? `${AFTER_BLACKOUT_VIDEO}&${cacheBust}`
+      : `${AFTER_BLACKOUT_VIDEO}?${cacheBust}`;
+
+    afterBlackoutVideo.muted = false;
+    afterBlackoutVideo.src = videoUrl;
     afterBlackoutVideo.style.display = 'block';
-    afterBlackoutVideo.currentTime = 0;
+    afterBlackoutVideo.load();
     cutinOverlay.classList.add('active');
 
     let advanced = false;
+    let watchdogTimer = null;
+
     const finishVideo = () => {
       if (advanced) return;
       advanced = true;
-      clearTimeout(fallbackTimer);
+      if (watchdogTimer) clearTimeout(watchdogTimer);
       resetAfterBlackoutVideo();
       cutinOverlay.classList.remove('active');
       isAfterBlackoutPhase = false;
@@ -1459,14 +1471,48 @@
       triggerFever();
     };
 
-    afterBlackoutVideo.onended = finishVideo;
-    afterBlackoutVideo.onerror = finishVideo;
-    afterBlackoutVideo.play().catch(() => {
-      finishVideo();
-    });
+    const showDiagnosticError = (message) => {
+      if (watchdogTimer) clearTimeout(watchdogTimer);
+      isAfterBlackoutPhase = false;
+      specialPhaseActive = false;
+      state.isSpinning = false;
+      cutinBanner.textContent = 'VIDEO DEBUG';
+      cutinSub.textContent = message;
+      statusTelop.innerHTML = `<span class="reach-alert">${message}</span>`;
+    };
 
-    const fallbackTimer = setTimeout(finishVideo, 7000);
-    specialTimers.push(fallbackTimer);
+    afterBlackoutVideo.onended = finishVideo;
+
+    afterBlackoutVideo.onerror = () => {
+      const code = afterBlackoutVideo.error ? afterBlackoutVideo.error.code : 'unknown';
+      showDiagnosticError(`動画読込エラー (code: ${code}) / ${AFTER_BLACKOUT_VIDEO}`);
+    };
+
+    const startPlayback = () => {
+      cutinSub.textContent = 'この瞬間を見届けろ……！';
+      afterBlackoutVideo.play().catch((err) => {
+        afterBlackoutVideo.muted = true;
+        afterBlackoutVideo.play().then(() => {
+          cutinSub.textContent = '消音再生中（タップで音確認）';
+        }).catch((err2) => {
+          const name1 = err && err.name ? err.name : 'error';
+          const name2 = err2 && err2.name ? err2.name : 'error';
+          showDiagnosticError(`再生ブロック: ${name1} / muted:${name2}`);
+        });
+      });
+    };
+
+    afterBlackoutVideo.oncanplay = () => {
+      afterBlackoutVideo.oncanplay = null;
+      startPlayback();
+    };
+
+    watchdogTimer = setTimeout(() => {
+      if (advanced) return;
+      if (afterBlackoutVideo.readyState >= 2 && !afterBlackoutVideo.paused) return;
+      showDiagnosticError(`読込タイムアウト (readyState: ${afterBlackoutVideo.readyState})`);
+    }, 8000);
+    specialTimers.push(watchdogTimer);
   }
 
   function enterAfterBlackoutStage(willHit) {
@@ -1958,6 +2004,10 @@
 
     if (state.isSpinning) {
       if (isAfterBlackoutPhase) {
+        if (afterBlackoutVideo.muted) {
+          afterBlackoutVideo.muted = false;
+          afterBlackoutVideo.play().catch(() => {});
+        }
         return;
       }
       if (isBlackoutPhase) {
@@ -2070,6 +2120,7 @@
     url.searchParams.set('name', inputName.value.trim() || state.name);
     url.searchParams.set('age', inputAge.value.trim() || state.age);
     url.searchParams.set('msg', inputMsg.value.trim() || state.message);
+    url.searchParams.set('v', Date.now().toString(36));
     navigator.clipboard.writeText(url.toString()).then(() => {
       alert('カスタマイズ済みURLをコピーしました！');
     }).catch(() => {
