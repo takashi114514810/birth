@@ -731,7 +731,7 @@
     touch-action: manipulation;
   }
 
-  .side-btn, .reset-btn {
+  .side-btn, .auto-btn, .reset-btn {
     padding: 7px 8px;
     font-size: 10px;
     touch-action: manipulation;
@@ -781,14 +781,14 @@
 
   .side-btn {
     position: absolute;
-    left: 16px;
+    left: 12px;
     background: linear-gradient(180deg, #333745, #1a1c24);
     border: 1.5px solid var(--gold-main);
     color: var(--gold-light);
     font-family: 'M PLUS 1p', sans-serif;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 900;
-    padding: 8px 10px;
+    padding: 7px 8px;
     border-radius: 10px;
     cursor: pointer;
     box-shadow: 0 4px 0 #000;
@@ -796,6 +796,33 @@
     line-height: 1.2;
   }
   .side-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #000;
+  }
+
+  .auto-btn {
+    position: absolute;
+    left: 82px;
+    background: linear-gradient(180deg, #1b2c3a, #0e161e);
+    border: 1.5px solid var(--neon-cyan);
+    color: #c2fbff;
+    font-family: 'M PLUS 1p', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 7px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #000;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .auto-btn.active {
+    background: linear-gradient(180deg, #ff0055, #990033);
+    border-color: #ffe600;
+    color: #fff;
+    box-shadow: 0 0 14px rgba(255, 0, 85, 0.85), 0 4px 0 #000;
+  }
+  .auto-btn:active {
     transform: translateY(2px);
     box-shadow: 0 2px 0 #000;
   }
@@ -1192,13 +1219,14 @@
     </div>
 
     <div class="control-deck">
-      <button class="side-btn" id="openSettingsBtn">主役設定<br>＆共有</button>
+      <button class="side-btn" id="openSettingsBtn" type="button">主役設定<br>＆共有</button>
+      <button class="auto-btn" id="autoBtn" type="button">AUTO<br>OFF</button>
 
       <div class="push-btn-base">
-        <button class="push-btn" id="pushBtn">PUSH</button>
+        <button class="push-btn" id="pushBtn" type="button">PUSH</button>
       </div>
 
-      <button class="reset-btn" id="resetBtn">もう1回<br>遊ぶ</button>
+      <button class="reset-btn" id="resetBtn" type="button">もう1回<br>遊ぶ</button>
     </div>
   </div>
 </div>
@@ -1236,8 +1264,8 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn-share" id="copyUrlBtn">専用URLをコピー</button>
-      <button class="btn-save" id="saveSettingsBtn">決定して戻る</button>
+      <button class="btn-share" id="copyUrlBtn" type="button">専用URLをコピー</button>
+      <button class="btn-save" id="saveSettingsBtn" type="button">決定して戻る</button>
     </div>
   </div>
 </div>
@@ -1246,6 +1274,7 @@
 (() => {
   const HIT_PROBABILITY = 1 / 399;
   const AFTER_BLACKOUT_VIDEO = 'cutin.mp4';
+  const AUTO_NEXT_DELAY_MS = 450;
 
   const PHOTO_FILES = {
     low: ['friend_low.jpg', 'friend_low2.jpg'],
@@ -1300,12 +1329,15 @@
     isSpinning: false,
     isReach: false,
     isFever: false,
+    autoMode: false,
     spinCount: 0,
     shooting: false,
     forceNextHit: false,
     secretTapCount: 0,
     currentTargetMiddle: '7',
-    currentWillHit: false
+    currentWillHit: false,
+    currentSpinTimer: null,
+    autoTimer: null
   };
 
   const cabinet = document.getElementById('cabinet');
@@ -1317,6 +1349,7 @@
   const statusTelop = document.getElementById('statusTelop');
   const spinCounter = document.getElementById('spinCounter');
   const pushBtn = document.getElementById('pushBtn');
+  const autoBtn = document.getElementById('autoBtn');
   const resetBtn = document.getElementById('resetBtn');
   const targetBanner = document.getElementById('targetBanner');
   const feverTitle = document.getElementById('feverTitle');
@@ -1338,6 +1371,40 @@
   const afterBlackoutVideo = document.getElementById('afterBlackoutVideo');
   let specialPhaseActive = false;
   let specialTimers = [];
+
+  function clearAutoTimer() {
+    if (state.autoTimer) {
+      clearTimeout(state.autoTimer);
+      state.autoTimer = null;
+    }
+  }
+
+  function updateAutoUi() {
+    autoBtn.classList.toggle('active', state.autoMode);
+    autoBtn.innerHTML = state.autoMode ? 'AUTO<br>ON' : 'AUTO<br>OFF';
+  }
+
+  function scheduleAutoSpin(delay = AUTO_NEXT_DELAY_MS) {
+    clearAutoTimer();
+    if (!state.autoMode || state.isFever || state.isSpinning) return;
+    state.autoTimer = setTimeout(() => {
+      state.autoTimer = null;
+      if (!state.autoMode || state.isFever || state.isSpinning) return;
+      spinOnce();
+    }, delay);
+  }
+
+  function setAutoMode(enabled, noticeText = '') {
+    state.autoMode = enabled;
+    clearAutoTimer();
+    updateAutoUi();
+    if (noticeText && !state.isSpinning && !state.isFever) {
+      statusTelop.textContent = noticeText;
+    }
+    if (state.autoMode && !state.isSpinning && !state.isFever) {
+      scheduleAutoSpin(250);
+    }
+  }
 
   function resetAfterBlackoutVideo() {
     afterBlackoutVideo.onended = null;
@@ -1518,7 +1585,10 @@
       reels[1].textContent = state.currentTargetMiddle;
       state.isSpinning = false;
       cabinet.classList.remove('reach');
-      statusTelop.textContent = 'まだまだ子供か…！次のPUSHにかけよう！';
+      statusTelop.textContent = state.autoMode
+        ? 'AUTO継続中……次の抽選へ！'
+        : 'まだまだ子供か…！次のPUSHにかけよう！';
+      scheduleAutoSpin();
       return;
     }
 
@@ -1721,6 +1791,7 @@
 
   function spinOnce() {
     if (state.isSpinning || state.isFever) return;
+    clearAutoTimer();
 
     afterBlackoutDone = false;
     const willHit = state.forceNextHit || (Math.random() < HIT_PROBABILITY);
@@ -1765,7 +1836,7 @@
 
     const totalTicks = isTenpai ? reachPlan.endTick : 52;
 
-    statusTelop.innerHTML = '海苔チャージ中…抽選スタート！';
+    statusTelop.innerHTML = state.autoMode ? 'AUTO回転中…抽選スタート！' : '海苔チャージ中…抽選スタート！';
     let ticks = 0;
     let planIdx = 0;
 
@@ -1903,8 +1974,9 @@
           state.isSpinning = false;
           cabinet.classList.remove('reach');
           if (!isTenpai) {
-            statusTelop.textContent = 'ハズレ！もう1回PUSHで抽選！';
+            statusTelop.textContent = state.autoMode ? 'AUTO継続中…ハズレ' : 'ハズレ！もう1回PUSHで抽選！';
           }
+          scheduleAutoSpin();
         }
       }
     }, 80);
@@ -1916,7 +1988,11 @@
   function triggerFever() {
     if (state.isFever) return;
     clearInterval(state.currentSpinTimer);
+    clearAutoTimer();
     clearSpecialTimers();
+    state.autoMode = false;
+    updateAutoUi();
+
     reels.forEach(r => { r.textContent = '7'; r.classList.add('seven'); });
     resDots.forEach(dot => dot.className = 'reserve-dot hot');
     state.isFever = true;
@@ -1929,7 +2005,7 @@
     playKyuin();
     setTimeout(playBirthdayFanfare, 480);
     spawnConfetti();
-    statusTelop.innerHTML = `<span class="reach-alert">${state.spinCount}回転目で 成人FEVER 達成！！</span>`;
+    statusTelop.innerHTML = `<span class="reach-alert">${state.spinCount}回転目で 成人FEVER 達成！！（AUTO停止）</span>`;
 
     setTimeout(() => {
       cabinet.classList.remove('shaking');
@@ -1941,6 +2017,9 @@
     if (!playMp3('push')) playTone(440, 'square', 0.08, 0.15);
 
     if (!state.isSpinning && !state.isFever) {
+      if (state.autoMode) {
+        setAutoMode(false, '手動PUSHのためAUTO停止');
+      }
       clearSpecialTimers();
       cabinet.classList.remove('reach');
       pushBtn.classList.remove('chance');
@@ -1982,9 +2061,15 @@
 
   pushBtn.addEventListener('click', handlePushAction);
 
+  autoBtn.addEventListener('click', () => {
+    initAudio();
+    setAutoMode(!state.autoMode, !state.autoMode ? 'オートモードON' : 'オートモードOFF');
+  });
+
   resetBtn.addEventListener('click', () => {
     initAudio();
     stopCurrentAudio();
+    clearAutoTimer();
     clearSpecialTimers();
     state.isFever = false;
     state.spinCount = 0;
@@ -2025,6 +2110,7 @@
   const inputMsg = document.getElementById('inputMsg');
 
   document.getElementById('openSettingsBtn').addEventListener('click', () => {
+    setAutoMode(false);
     inputName.value = state.name;
     inputAge.value = state.age;
     inputMsg.value = state.message;
@@ -2077,6 +2163,8 @@
       prompt('以下のURLをコピーして友達に送ってください：', url.toString());
     });
   });
+
+  updateAutoUi();
 })();
 </script>
 </body>
