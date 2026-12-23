@@ -971,17 +971,6 @@
     background: #0088ff;
     color: #fff;
   }
-  .btn-test {
-    width: 100%;
-    margin-top: 8px;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid #ff2a85;
-    background: linear-gradient(90deg, #ff0055, #ff6a00);
-    color: #fff;
-    font-weight: 900;
-    cursor: pointer;
-  }
 
   @keyframes heavyDropShake {
     0% { transform: translate(0, 0) scale(1); }
@@ -1250,7 +1239,6 @@
       <button class="btn-share" id="copyUrlBtn">専用URLをコピー</button>
       <button class="btn-save" id="saveSettingsBtn">決定して戻る</button>
     </div>
-    <button class="btn-test" id="testBlackoutBtn">暗転テスト（当たり＋動画）</button>
   </div>
 </div>
 
@@ -1544,44 +1532,6 @@
     blackoutPushHint.classList.remove('active');
     pushBtn.classList.remove('chance');
     showAfterBlackoutVideoStage();
-  }
-
-  function runBlackoutTest() {
-    initAudio();
-    clearInterval(state.currentSpinTimer);
-    clearSpecialTimers();
-    stopCurrentAudio();
-    modal.classList.remove('open');
-
-    state.isFever = false;
-    state.isSpinning = true;
-    state.isReach = true;
-    state.currentWillHit = true;
-    afterBlackoutDone = false;
-    specialPhaseActive = true;
-    cabinet.classList.remove('fever', 'mecha-freeze', 'heavy-drop-shake');
-    cabinet.classList.add('reach');
-    resDots.forEach(d => d.className = 'reserve-dot hot');
-    reels[0].textContent = '7';
-    reels[1].textContent = '6';
-    reels[2].textContent = '7';
-    statusTelop.innerHTML = '<span class="reach-alert">暗転テストモード実行中…</span>';
-
-    isBlackoutPhase = true;
-    blackoutText.textContent = '……時は過ぎ……今は１２月！！';
-    blackoutPushHint.textContent = 'テスト中！PUSHでcutin.mp4再生';
-    blackoutPushHint.classList.add('active');
-    blackoutOverlay.classList.add('active');
-    pushBtn.classList.add('chance');
-    if (!playMp3('blackout')) {
-      playTone(392.0, 'sine', 0.6, 0.12);
-      playTone(1046.5, 'square', 0.18, 0.14, 0.25);
-    }
-
-    const t = setTimeout(() => {
-      enterAfterBlackoutStage(true);
-    }, 2800);
-    specialTimers.push(t);
   }
 
   function wrapDigit(n) {
@@ -2080,8 +2030,6 @@
     inputMsg.value = state.message;
     modal.classList.add('open');
   });
-
-  document.getElementById('testBlackoutBtn').addEventListener('click', runBlackoutTest);
 
   function bindPhotoInput(inputId, tierKey, updateFeverPhoto = false) {
     const el = document.getElementById(inputId);
