@@ -228,25 +228,6 @@
     text-shadow: 0 0 16px rgba(255, 215, 0, 0.7);
     animation: pulseText 0.6s infinite alternate;
   }
-  .blackout-push-hint {
-    margin-top: 14px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #ff0055, #ff9900, #ffe600);
-    color: #111;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    box-shadow: 0 0 18px rgba(255, 230, 0, 0.9);
-    opacity: 0;
-    transform: scale(0.9);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
-  .blackout-push-hint.active {
-    opacity: 1;
-    transform: scale(1);
-    animation: pulseText 0.35s infinite alternate;
-  }
 
   .cutin-overlay {
     position: absolute;
@@ -1204,7 +1185,6 @@
 
     <div class="blackout-overlay" id="blackoutOverlay">
       <div class="blackout-text" id="blackoutText">……静寂の暗転……</div>
-      <div class="blackout-push-hint" id="blackoutPushHint">暗転中チャンス！PUSHを押せ！！</div>
     </div>
 
     <div class="cutin-overlay" id="cutinOverlay">
@@ -1356,7 +1336,6 @@
   const feverMsg = document.getElementById('feverMsg');
   const blackoutOverlay = document.getElementById('blackoutOverlay');
   const blackoutText = document.getElementById('blackoutText');
-  const blackoutPushHint = document.getElementById('blackoutPushHint');
   let isBlackoutPhase = false;
   let isAfterBlackoutPhase = false;
   let afterBlackoutDone = false;
@@ -1578,7 +1557,6 @@
       specialPhaseActive = false;
       resetAfterBlackoutVideo();
       blackoutOverlay.classList.remove('active');
-      blackoutPushHint.classList.remove('active');
       cutinOverlay.classList.remove('active');
       pushBtn.classList.remove('chance');
       resDots.forEach(dot => dot.className = 'reserve-dot');
@@ -1599,7 +1577,6 @@
     specialTimers.forEach(id => clearTimeout(id));
     specialTimers = [];
     blackoutOverlay.classList.remove('active');
-    blackoutPushHint.classList.remove('active');
     pushBtn.classList.remove('chance');
     showAfterBlackoutVideoStage();
   }
@@ -1640,7 +1617,6 @@
     reelBoxes[1].classList.remove('reel-near-miss');
     cabinet.classList.remove('mecha-freeze', 'heavy-drop-shake');
     blackoutOverlay.classList.remove('active');
-    blackoutPushHint.classList.remove('active');
     cutinOverlay.classList.remove('active');
   }
 
@@ -1935,18 +1911,13 @@
         specialPhaseActive = true;
         statusTelop.innerHTML = '<span class="reach-alert">バースデーカットイン〜ほんまあつい</span>';
 
-        const tier = showExpectationCutin(willHit);
+        showExpectationCutin(willHit);
 
         const t1 = setTimeout(() => {
           cutinOverlay.classList.remove('active');
           isBlackoutPhase = true;
           blackoutText.textContent = willHit ? '……時は過ぎ……今は１２月！！' : '……大人になれ……';
-          blackoutPushHint.textContent = tier === 'rainbow'
-            ? '超激熱！！PUSHで祝え！！'
-            : (willHit ? '今だ！PUSHで一発告知！？' : '祝え！PUSHを押せ！！');
-          blackoutPushHint.classList.add('active');
           blackoutOverlay.classList.add('active');
-          pushBtn.classList.add('chance');
           if (!playMp3('blackout')) {
             playTone(392.0, 'sine', 0.6, 0.12);
             playTone(1046.5, 'square', 0.18, 0.14, 0.25);
@@ -2048,7 +2019,6 @@
           cabinet.classList.add('shaking');
           setTimeout(() => cabinet.classList.remove('shaking'), 250);
           playTone(880, 'triangle', 0.12, 0.15);
-          blackoutPushHint.textContent = 'この身に刻め……！';
         }
         return;
       }
